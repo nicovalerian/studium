@@ -27,7 +27,7 @@ export function ReviewControls({
 }: ReviewControlsProps) {
   return (
     <div className="flex flex-col items-center gap-4">
-      <div className="flex flex-wrap items-center justify-center gap-3">
+      <div className="flex w-full items-center justify-center gap-2 sm:w-auto sm:gap-3">
         <Button
           type="button"
           variant="outline"
@@ -45,10 +45,10 @@ export function ReviewControls({
           variant="outline"
           size="lg"
           onClick={onFlip}
-          className="min-w-[10rem]"
+          className="min-w-0 flex-1 px-3 sm:min-w-[10rem] sm:flex-none sm:px-6"
           aria-keyshortcuts="Space"
         >
-          <RotateCw aria-hidden="true" />
+          <RotateCw className="max-[400px]:hidden" aria-hidden="true" />
           {isFlipped ? 'Show question' : 'Show answer'}
         </Button>
 
@@ -57,7 +57,7 @@ export function ReviewControls({
           size="lg"
           variant={isLast ? 'success' : 'default'}
           onClick={onNext}
-          className="min-w-[8.5rem]"
+          className="min-w-0 flex-1 px-3 sm:min-w-[8.5rem] sm:flex-none sm:px-6"
           aria-keyshortcuts="ArrowRight"
         >
           {isLast ? 'Finish' : 'Next'}
@@ -81,7 +81,7 @@ export function ReviewControls({
         </Button>
       </div>
 
-      <p className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs text-warm-500">
+      <p className="hidden flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs text-warm-500 [@media(hover:hover)]:flex">
         <span className="inline-flex items-center gap-1.5">
           <kbd>Space</kbd> flip
         </span>

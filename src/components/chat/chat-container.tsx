@@ -48,7 +48,7 @@ export function ChatContainer({ messages, isLoading }: ChatContainerProps) {
         className="mx-auto flex w-full max-w-3xl flex-col gap-2"
       >
         {messages.map((msg, index) => (
-          <Message key={index} role={msg.role} content={msg.content} />
+          <Message key={index} role={msg.role} content={msg.content} sources={msg.sources} />
         ))}
 
         <AnimatePresence>

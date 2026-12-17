@@ -83,9 +83,9 @@ export function FlashcardSection({
             </p>
           </div>
         ) : (
-          <ul className="space-y-3 pb-2">
+          <ul className="space-y-2 pb-2">
             <AnimatePresence initial={false}>
-              {flashcards.map((flashcard) => (
+              {flashcards.map((flashcard, index) => (
                 <motion.li
                   key={flashcard.id}
                   layout="position"
@@ -96,6 +96,7 @@ export function FlashcardSection({
                 >
                   <FlashcardItem
                     flashcard={flashcard}
+                    index={index}
                     onUpdate={handleUpdate}
                     onDelete={handleDelete}
                     isReadOnly={isReadOnly}

@@ -82,6 +82,8 @@ export function ClassContent({
   const [isClearingChat, setIsClearingChat] = useState(false);
   const [rateLimit, setRateLimit] = useState<RateLimitState | null>(null);
   const [activeTab, setActiveTab] = useState<'documents' | 'flashcards'>('documents');
+  // Below the lg breakpoint only one pane shows at a time, picked from the bottom bar.
+  const [mobilePane, setMobilePane] = useState<'panel' | 'chat'>('chat');
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
   const [blockedAction, setBlockedAction] = useState<BlockedAction | null>(null);
   const [isResendingVerification, setIsResendingVerification] = useState(false);
@@ -290,7 +292,8 @@ export function ClassContent({
       }
 
       const assistantContent = typeof data.content === 'string' ? data.content : '';
-      const assistantMessage: MessageProps = { role: 'assistant', content: assistantContent };
+      const sources = Array.isArray(data.sources) ? (data.sources as MessageProps['sources']) : [];
+      const assistantMessage: MessageProps = { role: 'assistant', content: assistantContent, sources };
       setMessages((prev) => [...prev, assistantMessage]);
     } catch (error) {
       console.error('Error sending message:', error);
@@ -487,11 +490,15 @@ export function ClassContent({
           ) : null}
 
           <div className="flex min-h-0 flex-1 flex-col overflow-hidden lg:flex-row lg:gap-3 lg:p-3">
-            <aside className="relative z-10 flex h-[42%] min-h-[260px] w-full shrink-0 flex-col border-b border-border bg-card lg:h-auto lg:min-h-0 lg:w-[22rem] lg:rounded-2xl lg:border lg:shadow-panel">
+            <aside
+              className={`relative z-10 min-h-0 w-full flex-1 flex-col bg-card lg:flex lg:w-[22rem] lg:flex-none lg:rounded-2xl lg:border lg:shadow-panel ${
+                mobilePane === 'panel' ? 'flex' : 'hidden'
+              }`}
+            >
               <div
                 role="tablist"
                 aria-label="Workspace panels"
-                className="grid grid-cols-2 gap-1 border-b border-border bg-warm-50 p-1.5 lg:rounded-t-2xl"
+                className="hidden grid-cols-2 gap-1 border-b border-border bg-warm-50 p-1.5 lg:grid lg:rounded-t-2xl"
               >
                 <AnimatedBackground
                   value={activeTab}
@@ -557,7 +564,9 @@ export function ClassContent({
 
             <main
               id="main-content"
-              className="flex min-h-0 flex-1 flex-col overflow-hidden bg-white lg:rounded-2xl lg:border lg:border-border lg:shadow-panel"
+              className={`min-h-0 flex-1 flex-col overflow-hidden bg-white lg:flex lg:rounded-2xl lg:border lg:border-border lg:shadow-panel ${
+                mobilePane === 'chat' ? 'flex' : 'hidden'
+              }`}
               tabIndex={-1}
             >
               <div className="flex h-14 shrink-0 items-center justify-between border-b border-border bg-white px-4 sm:px-5 lg:rounded-t-2xl">
@@ -617,6 +626,53 @@ export function ClassContent({
               </div>
             </main>
           </div>
+
+          <nav
+            aria-label="Workspace views"
+            className="grid shrink-0 grid-cols-3 border-t border-border bg-white pb-[env(safe-area-inset-bottom)] lg:hidden"
+          >
+            {[
+              { id: 'documents', label: 'Documents', icon: FileText, count: documents.length },
+              { id: 'flashcards', label: 'Flashcards', icon: Layers, count: flashcards.length },
+              { id: 'chat', label: 'Chat', icon: MessageCircle, count: 0 },
+            ].map((view) => {
+              const isActive =
+                view.id === 'chat'
+                  ? mobilePane === 'chat'
+                  : mobilePane === 'panel' && activeTab === view.id;
+              return (
+                <button
+                  key={view.id}
+                  type="button"
+                  aria-current={isActive ? 'page' : undefined}
+                  onClick={() => {
+                    if (view.id === 'chat') {
+                      setMobilePane('chat');
+                    } else {
+                      setActiveTab(view.id as 'documents' | 'flashcards');
+                      setMobilePane('panel');
+                    }
+                  }}
+                  className={`relative flex min-h-14 cursor-pointer flex-col items-center justify-center gap-1 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring ${
+                    isActive ? 'text-primary' : 'text-warm-500 hover:text-warm-800'
+                  }`}
+                >
+                  {isActive ? (
+                    <span className="absolute inset-x-6 top-0 h-0.5 rounded-full bg-primary" aria-hidden="true" />
+                  ) : null}
+                  <span className="relative">
+                    <view.icon className="h-5 w-5" aria-hidden="true" />
+                    {view.count > 0 ? (
+                      <span className="absolute -right-3 -top-1.5 rounded-full bg-secondary px-1 text-[10px] leading-4 tabular-nums text-secondary-foreground">
+                        {view.count}
+                      </span>
+                    ) : null}
+                  </span>
+                  {view.label}
+                </button>
+              );
+            })}
+          </nav>
         </div>
 
         {workspaceState !== 'verified' ? (

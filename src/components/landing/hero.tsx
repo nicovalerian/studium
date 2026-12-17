@@ -1,14 +1,20 @@
 import Link from 'next/link';
-import { ArrowRight, Eye, FileText, Layers, Lock, MessageCircle, Trash2 } from 'lucide-react';
+import { ArrowRight, ArrowUp, Check, FileText, Layers, MessageCircle, Trash2, Upload, User } from 'lucide-react';
 import { Logo } from '@/components/branding/logo';
 import { SiteHeader } from '@/components/landing/site-header';
 
-/** A static, scaled-down render of the guest workspace. Mirrors class-content.tsx. */
+const PREVIEW_DOCS = [
+  'Lecture 6: Working memory',
+  'Lecture 5: Short-term memory',
+  'Baddeley (2000): The episodic buffer',
+];
+
+/** A static, scaled-down render of a class workspace in use. Mirrors class-content.tsx. */
 function HeroProductPreview() {
   return (
     <div
       role="img"
-      aria-label="Preview of the Studium workspace: a documents panel beside the study assistant chat"
+      aria-label="Preview of the Studium workspace: three lecture files beside the study assistant, which answers a question and names the files the answer came from"
       className="relative overflow-hidden rounded-2xl border border-white/10 bg-warm-100 p-1.5 shadow-[0_32px_80px_-32px_rgba(0,0,0,0.7)]"
     >
       <div
@@ -17,22 +23,9 @@ function HeroProductPreview() {
       >
         <div className="flex h-14 shrink-0 items-center justify-between bg-warm-900 px-4 text-white">
           <Logo size="sm" theme="inverse" />
-          <div className="flex items-center gap-1.5">
-            <span className="hidden rounded-md border border-white/20 bg-white/10 px-2.5 py-1.5 text-[11px] font-semibold text-white sm:inline-flex">
-              Sign in
-            </span>
-            <span className="rounded-md bg-primary px-2.5 py-1.5 text-[11px] font-semibold text-white">
-              Create account
-            </span>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-2 border-b border-warm-200 bg-secondary/60 px-4 py-2">
-          <Eye className="h-3.5 w-3.5 shrink-0 text-primary" />
-          <div className="truncate text-[11px] text-warm-600">
-            <span className="font-semibold text-warm-800">Guest preview.</span> Sign in to upload,
-            chat and generate flashcards.
-          </div>
+          <span className="flex h-8 w-8 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white/75">
+            <User className="h-4 w-4" />
+          </span>
         </div>
 
         <div className="flex min-h-0 flex-1 gap-2 bg-warm-100 p-2">
@@ -46,17 +39,25 @@ function HeroProductPreview() {
               </div>
             </div>
 
-            <div className="m-3 rounded-lg border border-dashed border-warm-300 bg-warm-50 px-3 py-6 text-center">
-              <Lock className="mx-auto h-5 w-5 text-warm-400" />
-              <div className="mt-2 text-[11px] font-semibold text-warm-700">Sign in to upload</div>
-              <div className="mt-0.5 text-[11px] text-warm-500">PDF or DOCX, max 10MB</div>
+            <div className="m-3 rounded-lg border border-dashed border-warm-300 bg-warm-50 px-3 py-4 text-center">
+              <Upload className="mx-auto h-4 w-4 text-warm-400" />
+              <div className="mt-1.5 text-[11px] font-semibold text-warm-700">Drop a file here</div>
+              <div className="mt-0.5 text-[10px] text-warm-500">PDF or DOCX, max 10MB</div>
             </div>
 
-            <div className="mx-3 rounded-lg bg-warm-50 px-3 py-6 text-center">
-              <FileText className="mx-auto h-5 w-5 text-warm-300" />
-              <div className="mt-2 text-[11px] font-semibold text-warm-700">No documents yet</div>
-              <div className="mt-0.5 text-[11px] text-warm-500">Uploads appear here</div>
-            </div>
+            <ul className="mx-3 space-y-1.5">
+              {PREVIEW_DOCS.map((name) => (
+                <li key={name} className="flex items-center gap-2 rounded-lg border border-warm-200 px-2.5 py-2">
+                  <FileText className="h-3.5 w-3.5 shrink-0 text-warm-400" />
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-[11px] font-semibold text-warm-800">{name}</span>
+                    <span className="mt-0.5 inline-flex items-center gap-1 rounded-full bg-sage-light px-1.5 text-[10px] font-semibold text-sage-dark">
+                      <Check className="h-2.5 w-2.5" /> Ready
+                    </span>
+                  </span>
+                </li>
+              ))}
+            </ul>
           </aside>
 
           <div className="flex min-w-0 flex-1 flex-col overflow-hidden rounded-xl border border-warm-200 bg-white">
@@ -70,24 +71,32 @@ function HeroProductPreview() {
               </div>
             </div>
 
-            <div className="flex min-h-0 flex-1 flex-col items-center justify-center bg-warm-50 px-6 text-center">
-              <MessageCircle className="h-7 w-7 text-primary" strokeWidth={1.75} />
-              <div className="mt-3 font-display text-sm font-semibold">
-                Your sources are the starting point
+            <div className="flex min-h-0 flex-1 flex-col justify-end gap-3 bg-warm-50 p-3">
+              <div className="ml-auto max-w-[80%] rounded-xl rounded-br-sm bg-primary px-3 py-2 text-[11px] leading-snug text-white">
+                What does the central executive actually do?
               </div>
-              <p className="mt-1.5 max-w-[16rem] text-[11px] leading-relaxed text-warm-500">
-                Upload a course document, then ask for explanations, comparisons, examples, or a
-                quick knowledge check.
-              </p>
+              <div className="max-w-[88%]">
+                <div className="rounded-xl rounded-bl-sm border border-warm-200 bg-white px-3 py-2.5 text-[11px] leading-relaxed text-warm-700 shadow-sm">
+                  The <b className="font-semibold text-warm-900">central executive</b> directs
+                  attention and coordinates the two subsystems. It stores nothing itself. Lecture 6
+                  calls it a limited-capacity control system: when two tasks both need it, both
+                  suffer.
+                </div>
+                <div className="mt-1.5 flex flex-wrap items-center gap-1">
+                  <span className="text-[10px] font-medium text-warm-500">From your notes:</span>
+                  <span className="inline-flex items-center gap-1 rounded border border-warm-200 bg-white px-1.5 py-0.5 text-[10px] font-medium text-warm-700">
+                    <FileText className="h-2.5 w-2.5 text-primary" /> Lecture 6: Working memory
+                  </span>
+                </div>
+              </div>
             </div>
 
             <div className="border-t border-warm-200 bg-white p-2.5">
-              <div className="flex min-h-11 items-center gap-2 rounded-lg border border-warm-200 bg-warm-50 px-3 text-left">
-                <Lock className="h-3.5 w-3.5 shrink-0 text-warm-500" />
-                <span className="flex-1 text-[11px] font-semibold text-warm-700">
-                  Sign in to start chatting with your notes
+              <div className="flex min-h-11 items-center gap-2 rounded-lg border border-warm-200 bg-white px-3 text-left">
+                <span className="flex-1 text-[11px] text-warm-400">Ask something about your notes…</span>
+                <span className="flex h-7 w-7 items-center justify-center rounded-md bg-warm-100">
+                  <ArrowUp className="h-3.5 w-3.5 text-warm-500" />
                 </span>
-                <ArrowRight className="h-3.5 w-3.5 text-primary" />
               </div>
             </div>
           </div>
@@ -104,14 +113,14 @@ export function Hero() {
 
       <div className="relative mx-auto grid min-h-svh max-w-7xl items-center gap-14 px-5 pb-16 pt-28 sm:px-8 lg:grid-cols-[0.88fr_1.12fr] lg:px-10 lg:pb-20">
         <div className="max-w-2xl">
-          <h1 className="animate-fade-in font-display text-[clamp(2.75rem,7vw,5.5rem)] font-semibold leading-[0.98] tracking-[-0.04em] text-white opacity-0">
-            Study what matters.
-            <span className="mt-2 block text-[hsl(248_90%_82%)]">Skip the noise.</span>
+          <h1 className="animate-fade-in font-display text-[clamp(2.75rem,4.8vw,4rem)] font-semibold leading-[0.98] tracking-[-0.04em] text-white opacity-0">
+            <span className="block whitespace-nowrap">Ask your notes.</span>
+            <span className="mt-2 block text-[hsl(248_90%_82%)]">Get the paragraph back.</span>
           </h1>
 
           <p className="animate-fade-in stagger-1 mt-7 max-w-xl text-pretty text-lg leading-8 text-white/75 opacity-0 sm:text-xl">
-            Turn the files already on your desk into grounded answers, useful flashcards, and a
-            study loop you can actually stick with.
+            Upload your course PDFs and Word files, ask questions about them, and see which file
+            each answer came from. Then turn the same files into flashcards.
           </p>
 
           <div className="animate-fade-in stagger-2 mt-9 flex flex-col gap-3 opacity-0 sm:flex-row">

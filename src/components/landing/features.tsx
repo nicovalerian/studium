@@ -42,10 +42,38 @@ const features = [
 ] as const;
 
 const studySteps = [
-  { title: 'Upload source material', detail: 'PDF or DOCX, by class.' },
-  { title: 'Ask grounded questions', detail: 'Answers from your notes.' },
-  { title: 'Review cards with intent', detail: 'Flip, shuffle, repeat.' },
-];
+  { title: 'Upload source material', detail: 'PDF or DOCX, by class.', sample: 'lecture-06.pdf', kind: 'file' },
+  { title: 'Ask grounded questions', detail: 'Answers from your notes.', sample: 'What is the episodic buffer?', kind: 'ask' },
+  { title: 'Review cards with intent', detail: 'Flip, shuffle, repeat.', sample: 'Card 3 of 12', kind: 'review' },
+] as const;
+
+/** A small, static example of what each step looks like in the app. */
+function StepSample({ step }: { step: (typeof studySteps)[number] }) {
+  if (step.kind === 'file') {
+    return (
+      <span className="mt-auto hidden items-center gap-2 rounded-lg bg-white px-2.5 py-2 text-xs text-warm-700 ring-1 ring-warm-200 sm:flex">
+        <FileText className="h-3.5 w-3.5 shrink-0 text-warm-400" aria-hidden="true" />
+        <span className="truncate">{step.sample}</span>
+        <Check className="ml-auto h-3.5 w-3.5 shrink-0 text-sage-dark" aria-hidden="true" />
+      </span>
+    );
+  }
+  if (step.kind === 'ask') {
+    return (
+      <span className="mt-auto hidden rounded-lg rounded-br-sm bg-primary px-2.5 py-2 text-xs font-normal leading-snug text-white sm:block">
+        {step.sample}
+      </span>
+    );
+  }
+  return (
+    <span className="mt-auto hidden rounded-lg bg-white px-2.5 py-2 text-xs text-warm-700 ring-1 ring-primary/20 sm:block">
+      <span className="block">{step.sample}</span>
+      <span className="mt-1.5 block h-1 overflow-hidden rounded-full bg-warm-100">
+        <span className="block h-full w-1/4 rounded-full bg-primary" />
+      </span>
+    </span>
+  );
+}
 
 function FeatureVisual({ visual }: { visual: (typeof features)[number]['visual'] }) {
   switch (visual) {
@@ -116,14 +144,14 @@ function FeatureVisual({ visual }: { visual: (typeof features)[number]['visual']
 
     case 'review':
       return (
-        <ol className="grid h-full gap-2 sm:grid-cols-3 sm:content-end">
+        <ol className="grid h-full gap-2 sm:grid-cols-3 sm:content-stretch">
           {studySteps.map((step, index) => {
             const isCurrent = index === studySteps.length - 1;
             return (
               <li
                 key={step.title}
                 className={cn(
-                  'flex items-center gap-3 rounded-xl px-4 py-3.5 text-sm font-medium sm:flex-col sm:items-start sm:gap-4 sm:py-4',
+                  'flex items-center gap-3 rounded-xl px-4 py-3.5 text-sm font-medium sm:flex-col sm:items-stretch sm:gap-4 sm:py-4',
                   isCurrent
                     ? 'bg-terracotta-light text-terracotta-dark'
                     : 'bg-warm-50 text-warm-700'
@@ -151,6 +179,7 @@ function FeatureVisual({ visual }: { visual: (typeof features)[number]['visual']
                     {step.detail}
                   </span>
                 </span>
+                <StepSample step={step} />
               </li>
             );
           })}

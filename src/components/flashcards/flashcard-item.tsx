@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Pencil, Trash2, Check, X, RotateCw } from 'lucide-react';
+import { Pencil, Trash2, Check, X, ChevronDown } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
 
@@ -18,6 +18,8 @@ interface FlashcardItemProps {
   onUpdate: (id: string, updates: Partial<Flashcard>) => void;
   onDelete: (id: string) => void;
   isReadOnly?: boolean;
+  /** Position in the list, shown as a number before the question. */
+  index?: number;
 }
 
 export function FlashcardItem({
@@ -25,8 +27,9 @@ export function FlashcardItem({
   onUpdate,
   onDelete,
   isReadOnly = false,
+  index,
 }: FlashcardItemProps) {
-  const [isFlipped, setIsFlipped] = useState(false);
+  const [isOpen, setIsOpen] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [editFront, setEditFront] = useState(flashcard.front);
   const [editBack, setEditBack] = useState(flashcard.back);
@@ -131,80 +134,74 @@ export function FlashcardItem({
     );
   }
 
-  const faceClass =
-    'absolute inset-0 flex flex-col items-center justify-center rounded-xl border p-6 text-center [backface-visibility:hidden]';
-
   return (
-    <div className="group relative h-48 w-full [perspective:1000px]">
-      <button
-        type="button"
-        onClick={() => setIsFlipped((prev) => !prev)}
-        aria-pressed={isFlipped}
-        aria-label={`${isFlipped ? 'Answer' : 'Question'}: ${
-          isFlipped ? flashcard.back : flashcard.front
-        }. Flip card`}
-        className="relative h-full w-full rounded-xl text-left transition-transform duration-500 [transform-style:preserve-3d] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 data-[flipped=true]:[transform:rotateY(180deg)]"
-        data-flipped={isFlipped}
+    <div
+      className={cn(
+        'group relative rounded-xl border bg-card shadow-raised transition-colors',
+        isOpen ? 'border-primary/30' : 'border-warm-200 hover:border-primary/30'
+      )}
+    >
+      <div className="flex items-start gap-1">
+        <button
+          type="button"
+          onClick={() => setIsOpen((prev) => !prev)}
+          aria-expanded={isOpen}
+          aria-controls={`flashcard-${flashcard.id}-answer`}
+          className="flex min-h-11 min-w-0 flex-1 cursor-pointer items-start gap-3 rounded-xl px-3.5 py-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          {typeof index === 'number' ? (
+            <span className="mt-0.5 w-5 shrink-0 text-right text-xs font-semibold tabular-nums text-warm-400">
+              {index + 1}
+            </span>
+          ) : null}
+          <span className="min-w-0 flex-1">
+            <span className="block text-sm font-medium leading-snug text-warm-800">
+              {flashcard.front}
+            </span>
+            <span className="mt-1.5 inline-flex items-center gap-1 text-xs font-medium text-primary">
+              {isOpen ? 'Hide answer' : 'Show answer'}
+              <ChevronDown
+                className={cn('h-3.5 w-3.5 transition-transform duration-200', isOpen && 'rotate-180')}
+                aria-hidden="true"
+              />
+            </span>
+          </span>
+        </button>
+
+        {!isReadOnly ? (
+          <div className="flex shrink-0 gap-0.5 p-1.5 opacity-100 transition-opacity focus-within:opacity-100 sm:absolute sm:right-1 sm:top-1 sm:rounded-lg sm:bg-card sm:p-1 sm:opacity-0 sm:shadow-raised sm:group-hover:opacity-100">
+            <Button
+              type="button"
+              size="icon"
+              variant="ghost"
+              className="h-8 w-8 rounded-lg text-warm-500"
+              onClick={() => setIsEditing(true)}
+              aria-label="Edit flashcard"
+            >
+              <Pencil className="!size-3.5" aria-hidden="true" />
+            </Button>
+            <Button
+              type="button"
+              size="icon"
+              variant="ghost"
+              className="h-8 w-8 rounded-lg text-warm-500 hover:bg-destructive/10 hover:text-destructive"
+              onClick={handleDelete}
+              aria-label="Delete flashcard"
+            >
+              <Trash2 className="!size-3.5" aria-hidden="true" />
+            </Button>
+          </div>
+        ) : null}
+      </div>
+
+      <div
+        id={`flashcard-${flashcard.id}-answer`}
+        hidden={!isOpen}
+        className="mx-3.5 mb-3 rounded-lg bg-sage-light/60 px-3 py-2.5 text-sm leading-snug text-warm-800 ring-1 ring-sage/20"
       >
-        <span
-          className={cn(
-            faceClass,
-            'border-warm-200 bg-card shadow-raised group-hover:border-primary/30'
-          )}
-          aria-hidden="true"
-        >
-          <span className="absolute left-3 top-3 rounded-full bg-terracotta-light px-2 py-0.5 text-xs font-semibold text-terracotta-dark">
-            Question
-          </span>
-          <span className="line-clamp-4 text-base font-medium leading-snug text-warm-800">
-            {flashcard.front}
-          </span>
-          <RotateCw
-            className="absolute bottom-3 right-3 h-4 w-4 text-warm-400 transition-colors group-hover:text-primary"
-            aria-hidden="true"
-          />
-        </span>
-
-        <span
-          className={cn(
-            faceClass,
-            'border-sage/30 bg-sage-light/60 shadow-raised [transform:rotateY(180deg)]'
-          )}
-          aria-hidden="true"
-        >
-          <span className="absolute left-3 top-3 rounded-full bg-sage-light px-2 py-0.5 text-xs font-semibold text-sage-dark ring-1 ring-sage/20">
-            Answer
-          </span>
-          <span className="line-clamp-4 text-base font-medium leading-snug text-warm-800">
-            {flashcard.back}
-          </span>
-        </span>
-      </button>
-
-      {!isReadOnly ? (
-        <div className="absolute right-2 top-2 z-10 flex gap-1 opacity-0 transition-opacity focus-within:opacity-100 group-hover:opacity-100">
-          <Button
-            type="button"
-            size="icon"
-            variant="outline"
-            className="h-8 w-8 rounded-lg"
-            onClick={() => setIsEditing(true)}
-            aria-label="Edit flashcard"
-          >
-            <Pencil className="!size-3.5" aria-hidden="true" />
-          </Button>
-          <Button
-            type="button"
-            size="icon"
-            variant="outline"
-            className="h-8 w-8 rounded-lg hover:border-destructive/30 hover:bg-destructive/10 hover:text-destructive"
-            onClick={handleDelete}
-            aria-label="Delete flashcard"
-          >
-            <Trash2 className="!size-3.5" aria-hidden="true" />
-          </Button>
-        </div>
-      ) : null}
+        <span className="sr-only">Answer: </span>
+        {flashcard.back}
+      </div>
     </div>
   );
 }
