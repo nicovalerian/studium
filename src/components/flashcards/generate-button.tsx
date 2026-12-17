@@ -7,6 +7,8 @@ import { useToast } from '@/hooks/use-toast';
 import type { WorkspaceAccessState } from '@/lib/auth/access';
 
 interface GenerateButtonProps {
+  /** Once cards exist, studying is the main action and this steps back. */
+  secondary?: boolean;
   classId: string | null;
   onGenerateComplete: (newFlashcards: { id: string; front: string; back: string }[]) => void;
   disabled?: boolean;
@@ -20,6 +22,7 @@ export function GenerateButton({
   disabled,
   workspaceState = 'verified',
   onBlockedAction,
+  secondary = false,
 }: GenerateButtonProps) {
   const [isGenerating, setIsGenerating] = useState(false);
   const { toast } = useToast();
@@ -76,6 +79,7 @@ export function GenerateButton({
         onClick={handleGenerate}
         disabled={(!isBlocked && disabled) || isGenerating}
         aria-busy={isGenerating}
+        variant={secondary ? 'outline' : 'default'}
         className="h-auto min-h-11 w-full whitespace-normal px-4 py-3 text-center font-semibold leading-snug"
       >
         {isGenerating ? (
@@ -93,7 +97,7 @@ export function GenerateButton({
         ) : (
           <>
             <Layers aria-hidden="true" />
-            Generate flashcards
+            {secondary ? 'Generate more cards' : 'Generate flashcards'}
           </>
         )}
       </Button>
@@ -103,6 +107,9 @@ export function GenerateButton({
             ? 'Create an account first, then flashcards unlock right away.'
             : 'Email verification unlocks flashcard generation.'}
         </p>
+      ) : null}
+      {!disabled && !isBlocked ? (
+        <p className="text-center text-xs text-warm-500">Made from the documents marked Ready in this class.</p>
       ) : null}
       {disabled && !isGenerating && !isBlocked ? (
         <p className="text-center text-xs text-warm-500">

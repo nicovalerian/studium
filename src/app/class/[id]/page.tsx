@@ -34,6 +34,7 @@ export default async function ClassPage({ params }: ClassPageProps) {
   return (
     <ClassContent
       classId={id}
+      className={classData.name}
       initialDocuments={documents || []}
       user={user}
       workspacePath={`/class/${id}`}

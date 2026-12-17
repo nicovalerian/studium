@@ -1,9 +1,15 @@
 'use client';
 
-import { useState, useRef, useEffect } from 'react';
+import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { ArrowRight, ArrowUp, Lock } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import type { WorkspaceAccessState } from '@/lib/auth/access';
+
+export interface ChatInputHandle {
+  /** Puts text in the box (a suggestion or a failed message) and focuses it. */
+  fill: (text: string) => void;
+  focus: () => void;
+}
 
 interface ChatInputProps {
   onSend: (message: string) => void;
@@ -13,15 +19,25 @@ interface ChatInputProps {
   onBlockedAction?: () => void;
 }
 
-export function ChatInput({
-  onSend,
-  isLoading,
-  placeholder = 'Type a message…',
-  workspaceState = 'verified',
-  onBlockedAction,
-}: ChatInputProps) {
+export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(function ChatInput(
+  { onSend, isLoading, placeholder = 'Type a message…', workspaceState = 'verified', onBlockedAction },
+  ref
+) {
   const [input, setInput] = useState('');
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  useImperativeHandle(ref, () => ({
+    fill: (text: string) => {
+      setInput(text);
+      requestAnimationFrame(() => {
+        const el = textareaRef.current;
+        if (!el) return;
+        el.focus();
+        el.setSelectionRange(text.length, text.length);
+      });
+    },
+    focus: () => textareaRef.current?.focus(),
+  }));
   const isBlocked = workspaceState !== 'verified';
   const canSend = input.trim().length > 0 && !isLoading;
 
@@ -41,6 +57,7 @@ export function ChatInput({
     if (canSend) {
       onSend(input.trim());
       setInput('');
+      textareaRef.current?.focus();
       if (textareaRef.current) {
         textareaRef.current.style.height = 'auto';
       }
@@ -93,7 +110,6 @@ export function ChatInput({
           placeholder={placeholder}
           aria-label="Message the study assistant"
           aria-describedby="chat-input-hint"
-          disabled={isLoading}
           rows={1}
           className="max-h-[200px] min-h-11 flex-1 resize-none overflow-y-auto bg-transparent px-3 py-2.5 text-[15px] text-warm-800 placeholder:text-warm-400 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
         />
@@ -117,4 +133,4 @@ export function ChatInput({
       </p>
     </div>
   );
-}
+});

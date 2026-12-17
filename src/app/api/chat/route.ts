@@ -5,6 +5,9 @@ import { searchSimilarChunks, buildContext } from '@/lib/embeddings/search';
 import type { ChatMessage } from '@/lib/ai/types';
 import { EMAIL_VERIFICATION_REQUIRED_ERROR_CODE } from '@/lib/auth/access';
 
+/** Enough of each passage to recognise it in the source popover. */
+const SOURCE_PREVIEW_CHARS = 320;
+
 const MAX_FALLBACK_CONTEXT_LENGTH = 4000;
 
 function buildFallbackContextFromDocuments(
@@ -182,11 +185,30 @@ export async function POST(request: Request) {
       );
     }
 
-    const { data: assistantMsg, error: assistantError } = await supabase
-      .from('messages')
-      .insert({ class_id, user_id: user.id, role: 'assistant', content: aiResponse.content })
-      .select('id')
-      .single();
+    const sources = chunks.map((c) => ({
+      document_id: c.document_id,
+      document_name: c.document_name,
+      chunk_preview: c.content.substring(0, SOURCE_PREVIEW_CHARS),
+    }));
+
+    const saveAssistant = (withSources: boolean) =>
+      supabase
+        .from('messages')
+        .insert({
+          class_id,
+          user_id: user.id,
+          role: 'assistant',
+          content: aiResponse.content,
+          ...(withSources ? { sources } : {}),
+        })
+        .select('id')
+        .single();
+
+    let { data: assistantMsg, error: assistantError } = await saveAssistant(true);
+    // A database that predates the sources column still saves the reply, without its sources.
+    if (assistantError && /sources/.test(assistantError.message ?? '')) {
+      ({ data: assistantMsg, error: assistantError } = await saveAssistant(false));
+    }
 
     if (assistantError) {
       console.error('Assistant message insert error:', {
@@ -201,11 +223,7 @@ export async function POST(request: Request) {
     return NextResponse.json({
       message_id: assistantMsg?.id,
       content: aiResponse.content,
-      sources: chunks.map((c) => ({
-        document_id: c.document_id,
-        document_name: c.document_name,
-        chunk_preview: c.content.substring(0, 100),
-      })),
+      sources,
     });
   } catch (error) {
     console.error('Chat route error:', {

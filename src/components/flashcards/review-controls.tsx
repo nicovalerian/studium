@@ -1,13 +1,14 @@
 'use client';
 
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, ArrowRight, Check, RotateCw, Shuffle } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, RotateCw, Shuffle, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 interface ReviewControlsProps {
   onPrevious: () => void;
   onNext: () => void;
   onFlip: () => void;
+  onMark: (mark: 'got' | 'missed') => void;
   onShuffle: () => void;
   isFlipped: boolean;
   hasPrevious: boolean;
@@ -19,6 +20,7 @@ export function ReviewControls({
   onPrevious,
   onNext,
   onFlip,
+  onMark,
   onShuffle,
   isFlipped,
   hasPrevious,
@@ -27,6 +29,33 @@ export function ReviewControls({
 }: ReviewControlsProps) {
   return (
     <div className="flex flex-col items-center gap-4">
+      {isFlipped ? (
+        <div className="flex w-full items-center justify-center gap-3" role="group" aria-label="How did it go?">
+          <Button
+            type="button"
+            variant="outline"
+            size="lg"
+            onClick={() => onMark('missed')}
+            className="min-w-0 flex-1 border-primary/40 text-terracotta-dark hover:bg-terracotta-light sm:min-w-[9.5rem] sm:flex-none"
+            aria-keyshortcuts="1"
+          >
+            <X aria-hidden="true" />
+            Missed it
+          </Button>
+          <Button
+            type="button"
+            variant="success"
+            size="lg"
+            onClick={() => onMark('got')}
+            className="min-w-0 flex-1 sm:min-w-[9.5rem] sm:flex-none"
+            aria-keyshortcuts="2"
+          >
+            <Check aria-hidden="true" />
+            Got it
+          </Button>
+        </div>
+      ) : null}
+
       <div className="flex w-full items-center justify-center gap-2 sm:w-auto sm:gap-3">
         <Button
           type="button"
@@ -55,12 +84,12 @@ export function ReviewControls({
         <Button
           type="button"
           size="lg"
-          variant={isLast ? 'success' : 'default'}
+          variant={isFlipped ? 'outline' : isLast ? 'success' : 'default'}
           onClick={onNext}
           className="min-w-0 flex-1 px-3 sm:min-w-[8.5rem] sm:flex-none sm:px-6"
           aria-keyshortcuts="ArrowRight"
         >
-          {isLast ? 'Finish' : 'Next'}
+          {isLast ? 'Finish' : isFlipped ? 'Skip' : 'Next'}
           {isLast ? <Check aria-hidden="true" /> : <ArrowRight aria-hidden="true" />}
         </Button>
 
@@ -88,6 +117,9 @@ export function ReviewControls({
         <span className="inline-flex items-center gap-1.5">
           <kbd aria-label="Left arrow">←</kbd>
           <kbd aria-label="Right arrow">→</kbd> previous / next
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <kbd>1</kbd> missed <kbd>2</kbd> got it
         </span>
       </p>
     </div>

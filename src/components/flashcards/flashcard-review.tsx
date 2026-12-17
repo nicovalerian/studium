@@ -38,6 +38,8 @@ export function FlashcardReview({ flashcards, classId }: FlashcardReviewProps) {
   const [isShuffled, setIsShuffled] = useState(false);
   const [reviewCards, setReviewCards] = useState<Flashcard[]>(flashcards);
   const [isComplete, setIsComplete] = useState(false);
+  // How each card went this round, by id. Cards skipped with Next have no mark.
+  const [marks, setMarks] = useState<Record<string, 'got' | 'missed'>>({});
 
   useEffect(() => {
     setReviewCards(flashcards);
@@ -65,6 +67,16 @@ export function FlashcardReview({ flashcards, classId }: FlashcardReviewProps) {
     setIsFlipped((prev) => !prev);
   }, []);
 
+  const handleMark = useCallback(
+    (mark: 'got' | 'missed') => {
+      const card = reviewCards[currentIndex];
+      if (!card) return;
+      setMarks((prev) => ({ ...prev, [card.id]: mark }));
+      handleNext();
+    },
+    [currentIndex, handleNext, reviewCards]
+  );
+
   const handleShuffle = useCallback(() => {
     setIsFlipped(false);
     setIsComplete(false);
@@ -85,9 +97,19 @@ export function FlashcardReview({ flashcards, classId }: FlashcardReviewProps) {
     setCurrentIndex(0);
     setDirection(1);
     setIsFlipped(false);
-    if (isShuffled) {
-      setReviewCards([...flashcards].sort(() => Math.random() - 0.5));
-    }
+    setMarks({});
+    setReviewCards(isShuffled ? [...flashcards].sort(() => Math.random() - 0.5) : flashcards);
+  };
+
+  const handleReviewMissed = () => {
+    const missed = reviewCards.filter((card) => marks[card.id] === 'missed');
+    if (missed.length === 0) return;
+    setReviewCards(missed);
+    setMarks({});
+    setIsComplete(false);
+    setCurrentIndex(0);
+    setDirection(1);
+    setIsFlipped(false);
   };
 
   useEffect(() => {
@@ -108,6 +130,12 @@ export function FlashcardReview({ flashcards, classId }: FlashcardReviewProps) {
           e.preventDefault();
           handleNext();
           break;
+        case '1':
+        case '2':
+          if (!isFlipped || isInteractiveTarget(e.target)) return;
+          e.preventDefault();
+          handleMark(e.key === '1' ? 'missed' : 'got');
+          break;
         case 'ArrowLeft':
         case 'ArrowUp':
           if (isInteractiveTarget(e.target) && !(e.target as HTMLElement).closest('button')) return;
@@ -119,7 +147,7 @@ export function FlashcardReview({ flashcards, classId }: FlashcardReviewProps) {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [handleFlip, handleNext, handlePrevious, isComplete]);
+  }, [handleFlip, handleMark, handleNext, handlePrevious, isComplete, isFlipped]);
 
   if (flashcards.length === 0) {
     return (
@@ -143,6 +171,9 @@ export function FlashcardReview({ flashcards, classId }: FlashcardReviewProps) {
     return (
       <CompletionScreen
         totalReviewed={reviewCards.length}
+        got={reviewCards.filter((card) => marks[card.id] === 'got').length}
+        missed={reviewCards.filter((card) => marks[card.id] === 'missed').length}
+        onReviewMissed={handleReviewMissed}
         onRestart={handleRestart}
         classId={classId}
       />
@@ -167,7 +198,7 @@ export function FlashcardReview({ flashcards, classId }: FlashcardReviewProps) {
         </Button>
 
         <div className="flex flex-col items-center gap-8">
-          <ProgressBar current={currentIndex + 1} total={reviewCards.length} />
+          <ProgressBar current={currentIndex + 1} done={currentIndex} total={reviewCards.length} />
 
           <div className="w-full overflow-hidden px-1 py-2 sm:overflow-visible">
             <AnimatePresence mode="wait" initial={false} custom={direction}>
@@ -189,6 +220,7 @@ export function FlashcardReview({ flashcards, classId }: FlashcardReviewProps) {
             onPrevious={handlePrevious}
             onNext={handleNext}
             onFlip={handleFlip}
+            onMark={handleMark}
             onShuffle={handleShuffle}
             isFlipped={isFlipped}
             hasPrevious={currentIndex > 0}

@@ -8,11 +8,22 @@ import { easeOut, spring } from '@/lib/motion';
 
 interface CompletionScreenProps {
   totalReviewed: number;
+  got: number;
+  missed: number;
+  onReviewMissed: () => void;
   onRestart: () => void;
   classId: string;
 }
 
-export function CompletionScreen({ totalReviewed, onRestart, classId }: CompletionScreenProps) {
+export function CompletionScreen({
+  totalReviewed,
+  got,
+  missed,
+  onReviewMissed,
+  onRestart,
+  classId,
+}: CompletionScreenProps) {
+  const skipped = totalReviewed - got - missed;
   return (
     <motion.div
       initial={{ opacity: 0, y: 12 }}
@@ -31,16 +42,36 @@ export function CompletionScreen({ totalReviewed, onRestart, classId }: Completi
       </motion.div>
 
       <h2 className="mb-2 text-3xl font-semibold text-warm-900">Review complete</h2>
-      <p className="mb-8 text-lg text-warm-500">
-        You reviewed all{' '}
-        <span className="font-semibold tabular-nums text-warm-800">{totalReviewed}</span>{' '}
-        flashcards.
-      </p>
+      <dl className="mb-8 mt-2 grid w-full max-w-sm grid-cols-3 gap-2">
+        {[
+          { label: 'Got it', value: got, tone: 'text-sage-dark' },
+          { label: 'Missed', value: missed, tone: 'text-terracotta-dark' },
+          { label: 'Skipped', value: skipped, tone: 'text-warm-600' },
+        ].map((item) => (
+          <div key={item.label} className="rounded-xl border border-warm-200 bg-white px-3 py-3">
+            <dt className="text-xs font-medium text-warm-500">{item.label}</dt>
+            <dd className={`mt-1 text-2xl font-semibold tabular-nums ${item.tone}`}>{item.value}</dd>
+          </div>
+        ))}
+      </dl>
 
       <div className="flex flex-col gap-3 sm:flex-row">
-        <Button type="button" onClick={onRestart} size="lg" className="min-w-[10rem]" autoFocus>
+        {missed > 0 ? (
+          <Button type="button" onClick={onReviewMissed} size="lg" className="min-w-[10rem]" autoFocus>
+            <RotateCcw aria-hidden="true" />
+            Review {missed} missed
+          </Button>
+        ) : null}
+        <Button
+          type="button"
+          onClick={onRestart}
+          size="lg"
+          variant={missed > 0 ? 'outline' : 'default'}
+          className="min-w-[10rem]"
+          autoFocus={missed === 0}
+        >
           <RotateCcw aria-hidden="true" />
-          Review again
+          Review all again
         </Button>
 
         <Button asChild variant="outline" size="lg" className="min-w-[10rem]">

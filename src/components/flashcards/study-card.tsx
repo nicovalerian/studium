@@ -22,7 +22,7 @@ export function StudyCard({ flashcard, isFlipped, onFlip }: StudyCardProps) {
         type="button"
         onClick={onFlip}
         aria-pressed={isFlipped}
-        aria-label={isFlipped ? 'Show question' : 'Show answer'}
+        aria-describedby="study-card-hint"
         initial={false}
         animate={{ rotateY: isFlipped ? 180 : 0 }}
         transition={spring}
@@ -62,6 +62,12 @@ export function StudyCard({ flashcard, isFlipped, onFlip }: StudyCardProps) {
           </span>
         </span>
       </motion.button>
+      <span id="study-card-hint" className="sr-only">
+        Press to turn the card.
+      </span>
+      <p className="sr-only" aria-live="polite">
+        {isFlipped ? `Answer: ${flashcard.back}` : ''}
+      </p>
     </div>
   );
 }

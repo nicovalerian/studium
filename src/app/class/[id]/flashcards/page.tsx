@@ -39,7 +39,7 @@ export default async function FlashcardsPage({ params }: FlashcardsPageProps) {
       <div className="min-h-screen bg-background">
         <header className="border-b border-warm-200 bg-card">
           <div className="container mx-auto flex min-h-16 items-center justify-between gap-4 px-4 py-3">
-            <div className="flex min-w-0 items-center gap-4">
+            <div className="flex min-w-0 items-center gap-3 sm:gap-4">
               <Link
                 href={`/class/${id}`}
                 aria-label="Back to your workspace"
@@ -49,7 +49,7 @@ export default async function FlashcardsPage({ params }: FlashcardsPageProps) {
               </Link>
               <span className="hidden h-8 w-px bg-warm-200 sm:block" aria-hidden="true" />
               <div className="min-w-0">
-                <h1 className="truncate text-lg font-semibold text-warm-900">{classData.name}</h1>
+                <h1 className="line-clamp-2 break-words text-base font-semibold leading-snug text-warm-900 sm:text-lg">{classData.name}</h1>
                 <p className="text-sm text-warm-500">Flashcard review</p>
               </div>
             </div>

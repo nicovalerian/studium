@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { FileText, Loader2, CheckCircle, XCircle, Trash2, AlertTriangle } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -33,6 +33,8 @@ interface DocumentListProps {
   documents: Document[];
   onDocumentsDeleted?: () => void;
   isReadOnly?: boolean;
+  /** A document to scroll to and outline, e.g. after "Show in Documents" on a source chip. */
+  highlightedId?: string | null;
 }
 
 const statusConfig = {
@@ -57,7 +59,13 @@ export function DocumentList({
   documents,
   onDocumentsDeleted,
   isReadOnly = false,
+  highlightedId = null,
 }: DocumentListProps) {
+  useEffect(() => {
+    if (!highlightedId) return;
+    document.getElementById(`document-${highlightedId}`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }, [highlightedId]);
+
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [isDeleting, setIsDeleting] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
@@ -225,13 +233,15 @@ export function DocumentList({
           {documents.map((doc) => (
             <motion.li
               key={doc.id}
+              id={`document-${doc.id}`}
               layout="position"
               initial={{ opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, transition: { duration: 0.15 } }}
               transition={easeOut}
               className={cn(
-                'flex items-center justify-between gap-2 rounded-xl border p-3 transition-colors duration-200',
+                'group flex items-center justify-between gap-2 rounded-xl border p-3 transition-colors duration-200',
+                highlightedId === doc.id && 'ring-2 ring-primary ring-offset-2',
                 !isReadOnly && selectedIds.has(doc.id)
                   ? 'border-primary/60 bg-terracotta-light'
                   : 'border-warm-200 bg-white hover:border-warm-300 hover:bg-warm-50'
@@ -248,7 +258,7 @@ export function DocumentList({
                 <FileText className="h-5 w-5 shrink-0 text-warm-400" aria-hidden="true" />
                 <div className="min-w-0 flex-1">
                   <p
-                    className="truncate text-sm font-semibold text-warm-800"
+                    className="line-clamp-2 break-words text-sm font-semibold text-warm-800"
                     title={doc.display_name || doc.filename}
                   >
                     {doc.display_name || doc.filename}
@@ -275,7 +285,7 @@ export function DocumentList({
                       <Button
                         variant="ghost"
                         size="icon"
-                        className="h-9 w-9 text-warm-500 hover:bg-destructive/10 hover:text-destructive"
+                        className="h-9 w-9 text-warm-500 hover:bg-destructive/10 hover:text-destructive [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:focus-visible:opacity-100 [@media(hover:hover)]:group-hover:opacity-100"
                         onClick={() => setSingleDeleteId(doc.id)}
                         disabled={isDeleting}
                       >

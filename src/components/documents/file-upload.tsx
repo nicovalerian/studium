@@ -114,13 +114,34 @@ export function FileUpload({
     [classId, isBlocked, onBlockedAction, onUploadComplete, toast]
   );
 
+  const [rejection, setRejection] = useState<string | null>(null);
+
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
-    onDrop,
+    onDrop: (accepted: File[]) => {
+      setRejection(null);
+      void onDrop(accepted);
+    },
+    // Without this a wrong file type or a second file disappears with no word.
+    onDropRejected: (rejections) => {
+      if (rejections.length > 1) {
+        setRejection('One file at a time. Add the others after this one.');
+        return;
+      }
+      const code = rejections[0]?.errors[0]?.code;
+      setRejection(
+        code === 'file-invalid-type'
+          ? `${rejections[0].file.name} isn't a PDF or DOCX.`
+          : code === 'file-too-large'
+            ? `${rejections[0].file.name} is over 10 MB.`
+            : `${rejections[0]?.file.name ?? 'That file'} couldn't be added.`
+      );
+    },
     accept: {
       'application/pdf': ['.pdf'],
       'application/vnd.openxmlformats-officedocument.wordprocessingml.document': ['.docx'],
     },
     maxFiles: 1,
+    maxSize: MAX_FILE_SIZE,
     disabled: isUploading,
     noClick: isBlocked,
     noKeyboard: isBlocked,
@@ -178,14 +199,23 @@ export function FileUpload({
               <p className="font-semibold text-primary">Drop the file here</p>
             ) : (
               <>
-                <p className="font-semibold text-warm-800">Drag & drop a file here</p>
-                <p className="text-sm text-warm-500">or click to browse</p>
+                <p className="font-semibold text-warm-800">
+                  <span className="[@media(pointer:coarse)]:hidden">Drop a PDF or DOCX here</span>
+                  <span className="hidden [@media(pointer:coarse)]:inline">Tap to choose a PDF or DOCX</span>
+                </p>
+                <p className="text-sm text-warm-500 [@media(pointer:coarse)]:hidden">or click to browse</p>
               </>
             )}
           </div>
-          <p className="text-xs text-warm-500">PDF or DOCX, max 10MB</p>
+          <p className="text-xs text-warm-500">PDF or DOCX, up to 10 MB</p>
         </div>
       </div>
+
+      {rejection ? (
+        <p className="rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive" role="alert">
+          {rejection}
+        </p>
+      ) : null}
 
       {isUploading && (
         <Progress value={progress} aria-label="Upload progress" className="h-1.5 bg-warm-200" />

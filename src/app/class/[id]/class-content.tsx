@@ -11,12 +11,30 @@ import { Toaster } from '@/components/ui/toaster';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import { createClient } from '@/lib/supabase/client';
-import { ChatContainer } from '@/components/chat/chat-container';
-import { ChatInput } from '@/components/chat/chat-input';
+import { ChatContainer, type NotesState } from '@/components/chat/chat-container';
+import { ChatInput, type ChatInputHandle } from '@/components/chat/chat-input';
 import { RateLimitTimer } from '@/components/chat/rate-limit-timer';
-import { MessageProps } from '@/components/chat/message';
+import type { MessageProps, MessageSource } from '@/components/chat/message';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 import { Logo } from '@/components/branding/logo';
-import { FileText, Layers, MessageCircle, User as UserIcon, LogOut, Trash2 } from 'lucide-react';
+import { FileText, Layers, LayoutGrid, MessageCircle, User as UserIcon, LogOut, Trash2 } from 'lucide-react';
 import Image from 'next/image';
 import { User } from '@supabase/supabase-js';
 import {
@@ -39,6 +57,7 @@ interface Document {
 
 interface ClassContentProps {
   classId: string | null;
+  className?: string;
   initialDocuments: Document[];
   user: User | null;
   workspaceState: WorkspaceAccessState;
@@ -60,6 +79,7 @@ function buildCallbackUrl(nextPath: string) {
 
 export function ClassContent({
   classId,
+  className,
   initialDocuments,
   user,
   workspaceState,
@@ -69,7 +89,7 @@ export function ClassContent({
   const { toast } = useToast();
   const supabaseRef = useRef(createClient());
   const supabase = supabaseRef.current;
-  const profileControlsRef = useRef<HTMLDivElement>(null);
+  const chatInputRef = useRef<ChatInputHandle>(null);
   const loginHref = buildLoginHref(workspacePath);
   const signupHref = buildLoginHref(workspacePath, 'signup');
   const workspaceEnabled = canUseWorkspace(workspaceState);
@@ -84,26 +104,14 @@ export function ClassContent({
   const [activeTab, setActiveTab] = useState<'documents' | 'flashcards'>('documents');
   // Below the lg breakpoint only one pane shows at a time, picked from the bottom bar.
   const [mobilePane, setMobilePane] = useState<'panel' | 'chat'>('chat');
-  const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
+  const [confirmClearOpen, setConfirmClearOpen] = useState(false);
+  const [highlightedDocId, setHighlightedDocId] = useState<string | null>(null);
   const [blockedAction, setBlockedAction] = useState<BlockedAction | null>(null);
   const [isResendingVerification, setIsResendingVerification] = useState(false);
 
   useEffect(() => {
     setDocuments(initialDocuments);
   }, [initialDocuments]);
-
-  useEffect(() => {
-    if (!isProfileMenuOpen) return;
-
-    const handlePointerDown = (event: PointerEvent) => {
-      if (!profileControlsRef.current?.contains(event.target as Node)) {
-        setIsProfileMenuOpen(false);
-      }
-    };
-
-    document.addEventListener('pointerdown', handlePointerDown);
-    return () => document.removeEventListener('pointerdown', handlePointerDown);
-  }, [isProfileMenuOpen]);
 
   const refreshDocuments = useCallback(async () => {
     if (!classId || !user) return;
@@ -141,9 +149,10 @@ export function ClassContent({
 
       if (!cancelled && data) {
         setMessages(
-          data.map((msg: { role: string; content: string }) => ({
+          data.map((msg: { role: string; content: string; sources?: MessageSource[] | null }) => ({
             role: msg.role as 'user' | 'assistant',
             content: msg.content,
+            sources: Array.isArray(msg.sources) ? msg.sources : undefined,
           }))
         );
       }
@@ -232,13 +241,27 @@ export function ClassContent({
     }
   }, [supabase, toast, user?.email, workspacePath]);
 
+  /** Marks the latest copy of a user message as not sent, keeping its text for a retry. */
+  const markFailed = (content: string, error: string) => {
+    setMessages((prev) => {
+      const next = [...prev];
+      for (let i = next.length - 1; i >= 0; i -= 1) {
+        if (next[i].role === 'user' && next[i].content === content && next[i].status !== 'failed') {
+          next[i] = { ...next[i], status: 'failed', error };
+          break;
+        }
+      }
+      return next;
+    });
+  };
+
   const handleSendMessage = async (content: string) => {
     if (!workspaceEnabled) {
       openBlockedPrompt('chat');
       return;
     }
 
-    if (!classId || isClearingChat) return;
+    if (!classId || isClearingChat || isLoading) return;
 
     const userMessage: MessageProps = { role: 'user', content };
     setMessages((prev) => [...prev, userMessage]);
@@ -258,24 +281,25 @@ export function ClassContent({
           data = await response.json();
         } catch (error) {
           console.error('Failed to parse chat response JSON:', error);
-          throw new Error('Invalid server response. Please try again.');
+          markFailed(content, 'The server sent back something unreadable.');
+          return;
         }
       }
 
       if (!response.ok) {
         if (response.status === 429) {
-          const retryAfter = typeof data.retry_after === 'number' ? data.retry_after : 60;
+          const header = Number.parseInt(response.headers.get('Retry-After') ?? '', 10);
+          const retryAfter =
+            typeof data.retry_after === 'number' ? data.retry_after : Number.isFinite(header) ? header : 60;
           const provider = typeof data.provider === 'string' ? data.provider : 'do-gradient';
+          // The timer under the chat says how long to wait; the message just shows it didn't go.
           setRateLimit({ retryAfter, provider });
-          toast({
-            title: 'Rate limit reached',
-            description: `Please wait ${retryAfter} seconds before sending another message.`,
-            variant: 'destructive',
-          });
+          markFailed(content, 'Too many questions in a row.');
         } else if (response.status === 401) {
+          markFailed(content, 'Your session ended.');
           toast({
             title: 'Session expired',
-            description: 'Please sign in again to continue chatting.',
+            description: 'Sign in again to keep chatting. Your question is kept here.',
             variant: 'destructive',
           });
           router.push(loginHref);
@@ -283,10 +307,12 @@ export function ClassContent({
           response.status === 403 &&
           data.code === EMAIL_VERIFICATION_REQUIRED_ERROR_CODE
         ) {
+          markFailed(content, 'Verify your email first.');
           openBlockedPrompt('chat');
+        } else if (response.status === 503) {
+          markFailed(content, "The assistant isn't available right now.");
         } else {
-          const serverError = typeof data.error === 'string' ? data.error : null;
-          throw new Error(serverError || `Failed to send message (${response.status}).`);
+          markFailed(content, 'Something went wrong on the server.');
         }
         return;
       }
@@ -297,15 +323,24 @@ export function ClassContent({
       setMessages((prev) => [...prev, assistantMessage]);
     } catch (error) {
       console.error('Error sending message:', error);
-      const message = error instanceof Error ? error.message : 'Failed to send message.';
-      toast({
-        title: 'Error',
-        description: message,
-        variant: 'destructive',
-      });
+      markFailed(content, "Couldn't reach Studium. Check your connection.");
     } finally {
       setIsLoading(false);
     }
+  };
+
+  const handleRetry = (index: number) => {
+    const failed = messages[index];
+    if (!failed || failed.status !== 'failed' || isLoading || rateLimit) return;
+    setMessages((prev) => prev.filter((_, i) => i !== index));
+    void handleSendMessage(failed.content);
+  };
+
+  const handleShowDocument = (documentId: string) => {
+    setActiveTab('documents');
+    setMobilePane('panel');
+    setHighlightedDocId(documentId);
+    window.setTimeout(() => setHighlightedDocId((id) => (id === documentId ? null : id)), 2400);
   };
 
   const handleClearChat = async () => {
@@ -370,10 +405,7 @@ export function ClassContent({
 
   const handleRateLimitComplete = () => {
     setRateLimit(null);
-    toast({
-      title: 'Ready to chat',
-      description: 'You can now send messages again.',
-    });
+    requestAnimationFrame(() => chatInputRef.current?.focus());
   };
 
   const handleSignOut = async () => {
@@ -393,9 +425,16 @@ export function ClassContent({
       return;
     }
 
-    setIsProfileMenuOpen(false);
     router.push('/login');
   };
+
+  const readyCount = documents.filter((doc) => doc.embedding_status === 'completed').length;
+  const notesState: NotesState =
+    readyCount > 0
+      ? 'ready'
+      : documents.some((doc) => doc.embedding_status === 'pending' || doc.embedding_status === 'processing')
+        ? 'processing'
+        : 'none';
 
   return (
     <DesktopOnlyGate>
@@ -408,55 +447,50 @@ export function ClassContent({
                 aria-label="Back to Studium home"
                 className="rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-warm-900"
               >
-                <Logo size="sm" theme="inverse" showTagline tagline="Study from source" />
+                <Logo size="sm" theme="inverse" />
               </Link>
             </div>
 
             {user ? (
-              <div ref={profileControlsRef} className="flex items-center gap-2">
-                <div
-                  className={`origin-right overflow-hidden transition-all duration-300 ease-out ${
-                    isProfileMenuOpen
-                      ? 'max-w-[160px] translate-x-0 opacity-100'
-                      : 'pointer-events-none max-w-0 translate-x-2 opacity-0'
-                  }`}
-                >
-                  <Button
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <button
                     type="button"
-                    variant="inverse"
-                    size="sm"
-                    className="h-9 whitespace-nowrap"
-                    onClick={handleSignOut}
-                    tabIndex={isProfileMenuOpen ? 0 : -1}
+                    aria-label="Account"
+                    className="relative h-10 w-10 cursor-pointer overflow-hidden rounded-full border border-white/20 bg-white/10 transition-colors duration-200 hover:border-white/40 hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-warm-900"
                   >
-                    <LogOut />
+                    {user.user_metadata?.avatar_url ? (
+                      <Image
+                        src={user.user_metadata.avatar_url}
+                        alt=""
+                        fill
+                        className="object-cover"
+                        sizes="40px"
+                      />
+                    ) : (
+                      <span className="flex h-full w-full items-center justify-center bg-white/10 text-white/75">
+                        <UserIcon className="h-5 w-5" aria-hidden="true" />
+                      </span>
+                    )}
+                  </button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-60">
+                  <DropdownMenuLabel className="truncate font-normal text-warm-500">
+                    {user.email ?? 'Signed in'}
+                  </DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem asChild>
+                    <Link href="/dashboard" className="cursor-pointer">
+                      <LayoutGrid className="h-4 w-4" aria-hidden="true" />
+                      All classes
+                    </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onSelect={() => void handleSignOut()} className="cursor-pointer">
+                    <LogOut className="h-4 w-4" aria-hidden="true" />
                     Sign out
-                  </Button>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => setIsProfileMenuOpen((prev) => !prev)}
-                  title={user.email ?? 'Profile'}
-                  aria-label="Open profile actions"
-                  aria-expanded={isProfileMenuOpen}
-                  className="relative h-10 w-10 cursor-pointer overflow-hidden rounded-full border border-white/20 bg-white/10 transition-colors duration-200 hover:border-white/40 hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-warm-900"
-                >
-                  {user.user_metadata?.avatar_url ? (
-                    <Image
-                      src={user.user_metadata.avatar_url}
-                      alt={user.email || 'User'}
-                      fill
-                      className="object-cover"
-                      sizes="40px"
-                    />
-                  ) : (
-                    <div className="flex h-full w-full items-center justify-center bg-white/10 text-white/75">
-                      <UserIcon className="h-5 w-5" />
-                    </div>
-                  )}
-                </button>
-              </div>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             ) : (
               <div className="flex items-center gap-2">
                 <Button
@@ -547,6 +581,7 @@ export function ClassContent({
                       documents={documents}
                       onDocumentsDeleted={() => void refreshDocuments()}
                       isReadOnly={isReadOnly}
+                      highlightedId={highlightedDocId}
                     />
                   </div>
                 ) : (
@@ -573,11 +608,11 @@ export function ClassContent({
                 <div className="flex items-center gap-2.5">
                   <MessageCircle className="h-5 w-5 text-primary" aria-hidden="true" />
                   <div>
-                    <h1 className="font-sans text-sm font-semibold tracking-normal text-foreground">
-                      Study assistant
+                    <h1 className="line-clamp-1 font-sans text-sm font-semibold tracking-normal text-foreground">
+                      {className || 'Study assistant'}
                     </h1>
-                    <span className="hidden text-xs text-muted-foreground sm:block">
-                      Answers grounded in your uploaded materials
+                    <span className="block text-xs text-muted-foreground">
+                      {readyCount === 1 ? 'Answers from 1 document' : `Answers from ${readyCount} documents`}
                     </span>
                   </div>
                 </div>
@@ -586,7 +621,7 @@ export function ClassContent({
                   variant="ghost"
                   size="sm"
                   className="h-9 gap-1.5 px-2.5 text-xs text-warm-600"
-                  onClick={handleClearChat}
+                  onClick={() => (workspaceEnabled ? setConfirmClearOpen(true) : openBlockedPrompt('clear-chat'))}
                   disabled={
                     workspaceEnabled ? isLoading || isClearingChat || messages.length === 0 : false
                   }
@@ -597,7 +632,14 @@ export function ClassContent({
               </div>
 
               <div className="flex min-h-0 flex-1 flex-col overflow-hidden bg-warm-50">
-                <ChatContainer messages={messages} isLoading={isLoading} />
+                <ChatContainer
+                  messages={messages}
+                  isLoading={isLoading}
+                  notesState={notesState}
+                  onSuggest={(prompt) => chatInputRef.current?.fill(prompt)}
+                  onRetry={handleRetry}
+                  onShowDocument={handleShowDocument}
+                />
 
                 <div className="shrink-0 border-t border-border bg-white p-3 sm:p-4">
                   {rateLimit ? (
@@ -607,6 +649,7 @@ export function ClassContent({
                     />
                   ) : (
                     <ChatInput
+                      ref={chatInputRef}
                       onSend={handleSendMessage}
                       isLoading={isLoading || isClearingChat}
                       workspaceState={workspaceState}
@@ -691,6 +734,26 @@ export function ClassContent({
             onResendVerification={handleResendVerification}
           />
         ) : null}
+
+        <AlertDialog open={confirmClearOpen} onOpenChange={setConfirmClearOpen}>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle className="text-warm-800">Clear this chat?</AlertDialogTitle>
+              <AlertDialogDescription className="text-warm-600">
+                The questions and answers in this class are deleted. Your documents and flashcards stay.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Keep chat</AlertDialogCancel>
+              <AlertDialogAction
+                className="bg-destructive text-white hover:bg-destructive/90"
+                onClick={() => void handleClearChat()}
+              >
+                Clear chat
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
 
         <Toaster />
       </>

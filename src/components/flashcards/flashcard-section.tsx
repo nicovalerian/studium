@@ -42,19 +42,18 @@ export function FlashcardSection({
 
   return (
     <div className="flex h-full flex-col gap-4">
-      <div className="flex min-h-9 items-center justify-between gap-3">
-        <p className="text-sm text-warm-600">
-          <span className="font-semibold tabular-nums text-warm-900">{flashcards.length}</span>{' '}
-          {flashcards.length === 1 ? 'card' : 'cards'}
-        </p>
-        {flashcards.length > 0 && (
-          <Button asChild size="sm" variant="success" className="h-9 px-3.5">
-            <Link href={classId ? `/class/${classId}/flashcards` : '/dashboard'}>
-              <Play aria-hidden="true" /> Study
-            </Link>
-          </Button>
-        )}
-      </div>
+      <p className="text-sm text-warm-600">
+        <span className="font-semibold tabular-nums text-warm-900">{flashcards.length}</span>{' '}
+        {flashcards.length === 1 ? 'card' : 'cards'}
+      </p>
+
+      {flashcards.length > 0 && (
+        <Button asChild className="min-h-11 w-full font-semibold">
+          <Link href={classId ? `/class/${classId}/flashcards` : '/dashboard'}>
+            <Play aria-hidden="true" /> Study {flashcards.length === 1 ? 'this card' : `all ${flashcards.length}`}
+          </Link>
+        </Button>
+      )}
 
       <GenerateButton
         classId={classId}
@@ -62,6 +61,7 @@ export function FlashcardSection({
         disabled={!hasDocuments}
         workspaceState={workspaceState}
         onBlockedAction={onBlockedAction}
+        secondary={flashcards.length > 0}
       />
 
       {isReadOnly && flashcards.length > 0 ? (
@@ -78,7 +78,7 @@ export function FlashcardSection({
             <p className="text-sm font-semibold text-warm-700">No flashcards yet</p>
             <p className="mt-1 max-w-[15rem] text-sm text-warm-500">
               {hasDocuments
-                ? 'Click generate to create flashcards from your documents.'
+                ? 'Generate a set from your documents to start studying.'
                 : 'Upload documents first to generate flashcards.'}
             </p>
           </div>

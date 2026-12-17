@@ -51,6 +51,8 @@ CREATE TABLE messages (
   user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
   role TEXT NOT NULL CHECK (role IN ('user', 'assistant')),
   content TEXT NOT NULL,
+  -- For assistant replies: the passages the answer drew on, shown as source chips.
+  sources JSONB,
   created_at TIMESTAMPTZ DEFAULT now()
 );
 
