@@ -26,14 +26,10 @@ export interface MessageProps {
 /** The Studium mark at avatar size, so replies read as coming from the app. */
 export function AssistantAvatar() {
   return (
-    <span
-      className="relative isolate mt-0.5 flex h-8 w-8 shrink-0 overflow-hidden rounded-xl bg-[hsl(var(--warm-900))] shadow-raised"
-      aria-hidden="true"
-    >
-      <span className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,_rgba(255,255,255,0.28),_transparent_48%),linear-gradient(135deg,hsl(var(--terracotta)),hsl(var(--warm-900))_65%,hsl(var(--sage-dark)))]" />
-      <span className="absolute left-[7px] top-[7px] h-[5px] w-[5px] rounded-full bg-white/95" />
-      <span className="absolute left-[7px] right-[7px] top-[14px] h-[4px] rounded-full bg-white/90" />
-      <span className="absolute left-[7px] right-[11px] top-[20px] h-[4px] rounded-full bg-white/65" />
+    <span className="relative mt-0.5 flex h-8 w-8 shrink-0 overflow-hidden bg-warm-900" aria-hidden="true">
+      <span className="absolute left-[7px] right-[7px] top-[9px] h-[3px] bg-primary" />
+      <span className="absolute left-[7px] right-[7px] top-[15px] h-[3px] bg-white" />
+      <span className="absolute left-[7px] right-[12px] top-[21px] h-[3px] bg-white/60" />
     </span>
   );
 }
@@ -69,7 +65,7 @@ function SourceList({
                 <PopoverTrigger asChild>
                   <button
                     type="button"
-                    className="inline-flex min-h-8 max-w-full cursor-pointer items-center gap-1 rounded-md border border-warm-200 bg-white px-2 py-1 text-xs font-medium text-warm-700 transition-colors hover:border-primary/50 hover:text-warm-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[state=open]:border-primary data-[state=open]:text-warm-900"
+                    className="inline-flex min-h-8 max-w-full cursor-pointer items-center gap-1 rounded-sm border border-warm-300 bg-white px-2 py-1 text-[13px] font-medium text-warm-800 transition-colors hover:border-primary/50 hover:text-warm-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[state=open]:border-primary data-[state=open]:text-warm-900"
                   >
                     <FileText className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
                     <span className="truncate">{name}</span>
@@ -86,7 +82,7 @@ function SourceList({
                       {passages.map((passage, index) => (
                         <blockquote
                           key={index}
-                          className="max-h-40 overflow-y-auto rounded-lg border-l-2 border-sage bg-warm-50 px-3 py-2 text-[13px] leading-relaxed text-warm-700"
+                          className="max-h-40 overflow-y-auto border-l-2 border-primary bg-warm-50 px-3 py-2 font-serif text-[15px] leading-[1.5] text-warm-800"
                         >
                           {passage}
                           {passage.length >= 300 ? '…' : ''}
@@ -144,15 +140,15 @@ export function Message({ role, content, sources, status, error, onRetry, onShow
         <span className="sr-only">{isUser ? 'You said:' : 'Study assistant said:'}</span>
         <div
           className={cn(
-            'relative rounded-2xl px-4 py-3 text-[15px]',
+            'relative px-4 py-3 font-serif text-[17px] leading-[1.55]',
             isUser
               ? failed
-                ? 'rounded-br-md border border-dashed border-primary/60 bg-primary/5 text-warm-800'
-                : 'rounded-br-md bg-primary text-white'
-              : 'rounded-bl-md border border-warm-200 bg-white text-warm-700 shadow-raised'
+                ? 'border border-dashed border-primary bg-warm-50 text-warm-900'
+                : 'border border-warm-200 bg-warm-50 text-warm-900'
+              : 'border-t-2 border-warm-900 bg-white text-warm-700'
           )}
         >
-          <MessageContent content={content} variant={isUser && !failed ? 'inverse' : 'default'} />
+          <MessageContent content={content} variant="default" />
         </div>
 
         {failed ? (

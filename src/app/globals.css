@@ -1,3 +1,8 @@
+/* Hallmark · theme: almanac (deal: manual) · redesign: full · scope: app + landing
+     critique: a stock indigo SaaS shell; now a reference sheet: slate stock, blue-black ink,
+     Hanken Grotesk heads, Newsreader for what is read, Plex Mono for figures, one deep magenta.
+     Tokens are HSL channels (Tailwind's opacity modifiers need them), converted from the theme's oklch. */
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -14,78 +19,85 @@
 
 @layer base {
   :root {
-    --background: 248 33% 98%;
-    --foreground: 238 33% 13%;
+    --sheet: 208 22% 92%;
+    --paper: 208 13% 80%;
+    --paper-2: 208 11% 76%;
 
-    --card: 0 0% 100%;
-    --card-foreground: 238 33% 13%;
+    --background: var(--paper);
+    --foreground: 208 55% 5%;
 
-    --popover: 0 0% 100%;
-    --popover-foreground: 238 33% 13%;
+    --card: var(--sheet);
+    --card-foreground: 208 24% 12%;
 
-    --primary: 248 74% 58%;
-    --primary-foreground: 0 0% 100%;
+    --popover: var(--sheet);
+    --popover-foreground: 208 24% 12%;
 
-    --secondary: 247 35% 94%;
-    --secondary-foreground: 242 31% 22%;
+    /* The one signal: deep chart magenta, kept to the primary action, links and the current state. */
+    --primary: 323 84% 32%;
+    --primary-foreground: 208 37% 96%;
 
-    --muted: 244 24% 95%;
-    --muted-foreground: 238 12% 43%;
+    --secondary: 208 16% 86%;
+    --secondary-foreground: 208 24% 12%;
 
-    --accent: 158 66% 39%;
-    --accent-foreground: 0 0% 100%;
+    --muted: 208 16% 88%;
+    --muted-foreground: 208 11% 30%;
 
-    /* Lightness 55% -> 47%: white text and red-on-white text now clear 4.5:1. */
-    --destructive: 0 65% 47%;
-    --destructive-foreground: 0 0% 100%;
+    --accent: 208 16% 86%;
+    --accent-foreground: 208 55% 5%;
 
-    --border: 244 20% 88%;
-    --input: 244 20% 84%;
-    --ring: 248 74% 58%;
+    --destructive: 2 62% 38%;
+    --destructive-foreground: 208 37% 96%;
 
-    --chart-1: 226 55% 45%;
-    --chart-2: 155 40% 45%;
-    --chart-3: 200 40% 55%;
-    --chart-4: 260 40% 55%;
-    --chart-5: 280 40% 55%;
+    --border: 206 8% 66%;
+    --input: 208 6% 45%;
+    --ring: 323 84% 32%;
 
-    /* One radius scale: lg/xl = controls and list items, 2xl = panels, full = badges. */
-    --radius: 0.75rem;
+    --chart-1: 323 84% 32%;
+    --chart-2: 205 16% 20%;
+    --chart-3: 208 11% 30%;
+    --chart-4: 206 8% 58%;
+    --chart-5: 208 6% 45%;
 
-    /* Motion vocabulary: one exponential ease-out for every transition. */
+    /* Square surfaces; 2px on a control at most. */
+    --radius: 2px;
+
     --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
 
-    /* Re-mapped Warm Scale to Cool Slate/Indigo Scale */
-    --warm-50: 248 33% 98%;
-    --warm-100: 246 28% 95%;
-    --warm-200: 244 20% 88%;
-    --warm-300: 242 16% 78%;
-    /* Lightness 61% -> 46%: muted text and placeholders clear 4.5:1 on warm-50/100. */
-    --warm-400: 240 12% 46%;
-    --warm-500: 238 12% 43%;
-    --warm-600: 238 18% 32%;
-    --warm-700: 240 25% 24%;
-    --warm-800: 240 31% 17%;
-    --warm-900: 239 38% 11%;
+    /* The slate scale, sheet to ink. */
+    --warm-50: 208 18% 88%;
+    --warm-100: var(--paper);
+    --warm-200: 206 8% 66%;
+    --warm-300: 206 8% 56%;
+    --warm-400: 208 7% 38%;
+    --warm-500: 208 11% 28%;
+    --warm-600: 208 14% 21%;
+    --warm-700: 208 24% 12%;
+    --warm-800: 208 40% 8%;
+    --warm-900: 208 55% 5%;
 
-    /* Re-mapped Named Colors */
-    --terracotta: 248 74% 58%;
-    --terracotta-light: 248 72% 95%;
-    --terracotta-dark: 248 67% 48%;
+    --terracotta: 323 84% 32%;
+    --terracotta-light: 334 56% 91%;
+    --terracotta-dark: 322 100% 23%;
 
-    --sage: 158 66% 39%;
-    --sage-light: 153 45% 93%;
-    --sage-dark: 160 70% 27%;
+    /* No second hue: "ready" and "right" are ink on a paper step, not green. */
+    --sage: 205 16% 20%;
+    --sage-light: 208 16% 84%;
+    --sage-dark: 208 24% 12%;
 
-    --sand: 200 20% 55%; /* Slate Blue/Grey */
-    --sand-light: 200 20% 92%;
-    --sand-dark: 200 30% 32%;
+    --sand: 208 7% 38%;
+    --sand-light: 208 16% 86%;
+    --sand-dark: 205 16% 20%;
   }
 }
 
 @layer base {
   * {
     @apply border-border;
+  }
+
+  html,
+  body {
+    overflow-x: clip;
   }
 
   html {
@@ -108,7 +120,8 @@
   h4,
   h5,
   h6 {
-    @apply text-balance font-display font-semibold tracking-tight text-[hsl(var(--warm-800))];
+    @apply text-balance font-display font-semibold text-[hsl(var(--warm-900))];
+    letter-spacing: -0.02em;
   }
 
   /* Fallback focus ring for anything that does not draw its own. */
@@ -118,7 +131,7 @@
   }
 
   kbd {
-    @apply inline-flex h-5 min-w-5 items-center justify-center rounded-md border border-warm-200 bg-white px-1.5 font-sans text-[11px] font-semibold text-warm-600 shadow-[0_1px_0_hsl(var(--warm-200))];
+    @apply inline-flex h-5 min-w-5 items-center justify-center rounded-sm border border-warm-300 bg-white px-1.5 font-mono text-[11px] text-warm-700;
   }
 }
 

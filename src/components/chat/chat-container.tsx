@@ -70,7 +70,7 @@ export function ChatContainer({
                   <button
                     type="button"
                     onClick={() => onSuggest(prompt)}
-                    className="min-h-10 cursor-pointer rounded-full border border-warm-200 bg-white px-4 py-2 text-left text-sm text-warm-700 shadow-raised transition-colors hover:border-primary/50 hover:text-warm-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="min-h-10 cursor-pointer rounded-sm border border-warm-300 bg-white px-4 py-2 text-left font-serif text-[15px] text-warm-800 transition-colors hover:border-primary/50 hover:text-warm-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     {prompt}
                   </button>

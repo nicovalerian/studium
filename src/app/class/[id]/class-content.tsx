@@ -440,14 +440,14 @@ export function ClassContent({
     <DesktopOnlyGate>
       <>
         <div className="flex h-svh min-h-[640px] flex-col bg-warm-100">
-          <header className="relative z-20 flex h-16 shrink-0 items-center justify-between border-b border-white/10 bg-warm-900 px-4 text-white sm:px-6">
+          <header className="relative z-20 flex h-16 shrink-0 items-center justify-between border-b-2 border-warm-900 bg-background px-4 sm:px-6">
             <div className="flex items-center gap-3">
               <Link
                 href="/"
                 aria-label="Back to Studium home"
-                className="rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-warm-900"
+                className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
               >
-                <Logo size="sm" theme="inverse" />
+                <Logo size="sm" />
               </Link>
             </div>
 
@@ -457,7 +457,7 @@ export function ClassContent({
                   <button
                     type="button"
                     aria-label="Account"
-                    className="relative h-10 w-10 cursor-pointer overflow-hidden rounded-full border border-white/20 bg-white/10 transition-colors duration-200 hover:border-white/40 hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-warm-900"
+                    className="relative h-10 w-10 cursor-pointer overflow-hidden rounded-full border border-warm-300 bg-white transition-colors duration-200 hover:border-warm-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                   >
                     {user.user_metadata?.avatar_url ? (
                       <Image
@@ -468,7 +468,7 @@ export function ClassContent({
                         sizes="40px"
                       />
                     ) : (
-                      <span className="flex h-full w-full items-center justify-center bg-white/10 text-white/75">
+                      <span className="flex h-full w-full items-center justify-center text-warm-600">
                         <UserIcon className="h-5 w-5" aria-hidden="true" />
                       </span>
                     )}
@@ -495,7 +495,7 @@ export function ClassContent({
               <div className="flex items-center gap-2">
                 <Button
                   type="button"
-                  variant="inverse"
+                  variant="outline"
                   size="sm"
                   onClick={() => router.push(loginHref)}
                 >
@@ -504,7 +504,6 @@ export function ClassContent({
                 <Button
                   type="button"
                   size="sm"
-                  className="focus-visible:ring-white focus-visible:ring-offset-warm-900"
                   onClick={() => router.push(signupHref)}
                 >
                   Create account

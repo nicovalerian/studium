@@ -1,17 +1,28 @@
 import type { Metadata } from 'next';
-import { Lexend, Source_Sans_3 } from 'next/font/google';
+import { Hanken_Grotesk, IBM_Plex_Mono, Newsreader } from 'next/font/google';
 import { MotionProvider } from '@/components/motion-provider';
 import './globals.css';
 
-const lexend = Lexend({
+const hanken = Hanken_Grotesk({
   subsets: ['latin'],
+  weight: ['400', '500', '600'],
   variable: '--font-display',
   display: 'swap',
 });
 
-const sourceSans = Source_Sans_3({
+const newsreader = Newsreader({
   subsets: ['latin'],
-  variable: '--font-sans',
+  style: ['normal', 'italic'],
+  variable: '--font-body',
+  fallback: ['Georgia', 'serif'],
+  adjustFontFallback: false,
+  display: 'swap',
+});
+
+const plexMono = IBM_Plex_Mono({
+  subsets: ['latin'],
+  weight: ['400', '500'],
+  variable: '--font-mono',
   display: 'swap',
 });
 
@@ -55,7 +66,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={`${sourceSans.variable} ${lexend.variable} font-sans antialiased`}>
+      <body className={`${hanken.variable} ${newsreader.variable} ${plexMono.variable} font-sans antialiased`}>
         <a
           href="#main-content"
           className="fixed left-4 top-4 z-[100] -translate-y-24 rounded-lg bg-warm-900 px-4 py-3 font-semibold text-white shadow-overlay transition-transform focus:translate-y-0 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"

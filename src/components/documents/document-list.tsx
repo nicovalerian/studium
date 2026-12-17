@@ -228,7 +228,7 @@ export function DocumentList({
         )}
       </div>
 
-      <ul className="space-y-2">
+      <ul className="border-t-2 border-warm-800">
         <AnimatePresence initial={false}>
           {documents.map((doc) => (
             <motion.li
@@ -240,11 +240,11 @@ export function DocumentList({
               exit={{ opacity: 0, transition: { duration: 0.15 } }}
               transition={easeOut}
               className={cn(
-                'group flex items-center justify-between gap-2 rounded-xl border p-3 transition-colors duration-200',
+                'group flex items-center justify-between gap-2 border-b px-2 py-3 transition-colors duration-200',
                 highlightedId === doc.id && 'ring-2 ring-primary ring-offset-2',
                 !isReadOnly && selectedIds.has(doc.id)
-                  ? 'border-primary/60 bg-terracotta-light'
-                  : 'border-warm-200 bg-white hover:border-warm-300 hover:bg-warm-50'
+                  ? 'border-warm-200 bg-terracotta-light'
+                  : 'border-warm-200 hover:bg-warm-50'
               )}
             >
               <div className="flex min-w-0 flex-1 items-center gap-3">

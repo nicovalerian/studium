@@ -137,8 +137,8 @@ export function FlashcardItem({
   return (
     <div
       className={cn(
-        'group relative rounded-xl border bg-card shadow-raised transition-colors',
-        isOpen ? 'border-primary/30' : 'border-warm-200 hover:border-primary/30'
+        'group relative border-b border-warm-200 transition-colors',
+        isOpen ? 'bg-warm-50' : 'hover:bg-warm-50'
       )}
     >
       <div className="flex items-start gap-1">
@@ -150,12 +150,12 @@ export function FlashcardItem({
           className="flex min-h-11 min-w-0 flex-1 cursor-pointer items-start gap-3 rounded-xl px-3.5 py-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           {typeof index === 'number' ? (
-            <span className="mt-0.5 w-5 shrink-0 text-right text-xs font-semibold tabular-nums text-warm-400">
+            <span className="mt-[3px] w-5 shrink-0 text-right font-mono text-xs tabular-nums text-warm-500">
               {index + 1}
             </span>
           ) : null}
           <span className="min-w-0 flex-1">
-            <span className="block text-sm font-medium leading-snug text-warm-800">
+            <span className="block font-serif text-[16px] leading-snug text-warm-900">
               {flashcard.front}
             </span>
             <span className="mt-1.5 inline-flex items-center gap-1 text-xs font-medium text-primary">
@@ -197,7 +197,7 @@ export function FlashcardItem({
       <div
         id={`flashcard-${flashcard.id}-answer`}
         hidden={!isOpen}
-        className="mx-3.5 mb-3 rounded-lg bg-sage-light/60 px-3 py-2.5 text-sm leading-snug text-warm-800 ring-1 ring-sage/20"
+        className="mx-3.5 mb-3 ml-[2.9rem] border-l-2 border-warm-800 px-3 py-1 font-serif text-[16px] leading-snug text-warm-800"
       >
         <span className="sr-only">Answer: </span>
         {flashcard.back}

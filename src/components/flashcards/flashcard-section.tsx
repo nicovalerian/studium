@@ -83,7 +83,7 @@ export function FlashcardSection({
             </p>
           </div>
         ) : (
-          <ul className="space-y-2 pb-2">
+          <ul className="border-t-2 border-warm-800 pb-2">
             <AnimatePresence initial={false}>
               {flashcards.map((flashcard, index) => (
                 <motion.li

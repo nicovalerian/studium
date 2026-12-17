@@ -1,7 +1,7 @@
 import { createClient } from '@/lib/supabase/server';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { ArrowLeft, Check, FileStack, MessageCircle, ShieldCheck } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import { AuthPanel } from '@/components/auth/auth-panel';
 import { Logo } from '@/components/branding/logo';
 import { getSafeNextPath } from '@/lib/auth/access';
@@ -15,9 +15,9 @@ interface LoginPageProps {
 }
 
 const benefits = [
-  { icon: FileStack, text: 'Keep every course source in one focused workspace' },
-  { icon: MessageCircle, text: 'Ask questions grounded in your own material' },
-  { icon: ShieldCheck, text: 'Your workspace stays tied to your account' },
+  'Your classes and their files',
+  'Every conversation, with the files each answer used',
+  'Your flashcards and what you missed last round',
 ];
 
 export default async function LoginPage({ searchParams }: LoginPageProps) {
@@ -41,37 +41,28 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
       className="grid min-h-svh bg-warm-50 lg:grid-cols-[0.9fr_1.1fr]"
       tabIndex={-1}
     >
-      <section className="relative hidden overflow-hidden bg-warm-900 px-10 py-9 text-white lg:flex lg:flex-col">
+      <section className="hidden border-r-2 border-warm-900 bg-background px-10 py-9 lg:flex lg:flex-col">
         <Link
           href="/"
-          className="relative z-10 w-fit rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+          className="w-fit focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
-          <Logo size="md" theme="inverse" showTagline tagline="Study from source" />
+          <Logo size="md" showTagline tagline="Study from source" />
         </Link>
 
-        <div className="relative z-10 my-auto max-w-xl py-16">
-          <h1 className="font-display text-5xl font-semibold leading-[1.02] tracking-[-0.04em] text-white xl:text-6xl">
+        <div className="my-auto max-w-lg py-16">
+          <h1 className="font-display text-5xl font-semibold leading-[1.04] text-warm-900 xl:text-6xl">
             Pick up where your notes left off.
           </h1>
-          <p className="mt-6 max-w-lg text-pretty text-lg leading-8 text-white/75">
-            Sign in to return to your sources, conversations, and flashcard review without
-            rebuilding context.
+          <p className="mt-6 font-serif text-xl leading-8 text-warm-700">
+            Signing in brings back:
           </p>
-          <div className="mt-10 space-y-4">
-            {benefits.map(({ icon: Icon, text }) => (
-              <div key={text} className="flex items-center gap-4 text-white/85">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/[0.06] text-[hsl(248_90%_82%)]">
-                  <Icon className="h-5 w-5" aria-hidden="true" />
-                </span>
-                <span>{text}</span>
-              </div>
+          <ul className="mt-4 border-t-2 border-warm-900">
+            {benefits.map((text) => (
+              <li key={text} className="border-b border-warm-300 py-3 font-serif text-lg text-warm-800">
+                {text}
+              </li>
             ))}
-          </div>
-        </div>
-
-        <div className="relative z-10 flex items-center gap-2 text-sm text-white/65">
-          <Check className="h-4 w-4 text-sage" aria-hidden="true" /> Start as a guest before
-          creating an account
+          </ul>
         </div>
       </section>
 

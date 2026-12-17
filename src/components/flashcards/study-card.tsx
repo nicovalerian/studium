@@ -13,7 +13,7 @@ interface StudyCardProps {
 }
 
 const faceClass =
-  'absolute inset-0 flex flex-col items-center justify-center rounded-2xl border px-8 py-16 text-center [backface-visibility:hidden] sm:px-12';
+  'absolute inset-0 flex flex-col items-center justify-center border border-t-2 border-warm-300 border-t-warm-900 px-8 py-16 text-center [backface-visibility:hidden] sm:px-12';
 
 export function StudyCard({ flashcard, isFlipped, onFlip }: StudyCardProps) {
   return (
@@ -26,19 +26,19 @@ export function StudyCard({ flashcard, isFlipped, onFlip }: StudyCardProps) {
         initial={false}
         animate={{ rotateY: isFlipped ? 180 : 0 }}
         transition={spring}
-        className="group relative h-full w-full cursor-pointer rounded-2xl [transform-style:preserve-3d] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background"
+        className="group relative h-full w-full cursor-pointer [transform-style:preserve-3d] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background"
       >
         <span
           className={cn(
             faceClass,
-            'border-warm-200 bg-card shadow-panel transition-colors group-hover:border-primary/30'
+            'bg-card'
           )}
           aria-hidden={isFlipped}
         >
-          <span className="absolute left-6 top-6 rounded-full bg-terracotta-light px-3 py-1 text-sm font-semibold text-terracotta-dark">
+          <span className="absolute left-6 top-5 font-serif text-[15px] font-medium text-warm-500">
             Question
           </span>
-          <span className="max-w-xl text-balance text-2xl font-medium leading-relaxed text-warm-800">
+          <span className="max-w-xl text-balance font-serif text-[28px] leading-[1.35] text-warm-900">
             {flashcard.front}
           </span>
           <RotateCw
@@ -50,14 +50,14 @@ export function StudyCard({ flashcard, isFlipped, onFlip }: StudyCardProps) {
         <span
           className={cn(
             faceClass,
-            'border-sage/30 bg-sage-light shadow-panel [transform:rotateY(180deg)]'
+            'bg-warm-50 [transform:rotateY(180deg)]'
           )}
           aria-hidden={!isFlipped}
         >
-          <span className="absolute left-6 top-6 rounded-full bg-white px-3 py-1 text-sm font-semibold text-sage-dark ring-1 ring-sage/25">
+          <span className="absolute left-6 top-5 font-serif text-[15px] font-medium text-primary">
             Answer
           </span>
-          <span className="max-w-xl text-balance text-2xl font-medium leading-relaxed text-warm-800">
+          <span className="max-w-xl text-balance font-serif text-[28px] leading-[1.35] text-warm-900">
             {flashcard.back}
           </span>
         </span>

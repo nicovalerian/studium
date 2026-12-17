@@ -14,28 +14,28 @@ interface LogoProps {
 const sizeStyles = {
   sm: {
     wrapper: 'gap-2.5',
-    mark: 'h-10 w-10 rounded-2xl',
-    dot: 'left-2.5 top-2.5 h-1.5 w-1.5',
-    lineOne: 'left-2.5 right-2.5 top-[18px] h-1.5',
-    lineTwo: 'left-2.5 right-4 top-[24px] h-1.5',
+    mark: 'h-10 w-10',
+    dot: 'left-2.5 right-2.5 top-[11px] h-1',
+    lineOne: 'left-2.5 right-2.5 top-[18px] h-1',
+    lineTwo: 'left-2.5 right-4 top-[25px] h-1',
     title: 'text-lg',
     subtitle: 'text-[11px]',
   },
   md: {
     wrapper: 'gap-3',
-    mark: 'h-12 w-12 rounded-[1.35rem]',
-    dot: 'left-3 top-3 h-2 w-2',
-    lineOne: 'left-3 right-3 top-[22px] h-1.5',
-    lineTwo: 'left-3 right-5 top-[29px] h-1.5',
+    mark: 'h-12 w-12',
+    dot: 'left-3 right-3 top-[13px] h-[5px]',
+    lineOne: 'left-3 right-3 top-[22px] h-[5px]',
+    lineTwo: 'left-3 right-5 top-[31px] h-[5px]',
     title: 'text-xl',
     subtitle: 'text-[11px]',
   },
   lg: {
     wrapper: 'gap-4',
-    mark: 'h-14 w-14 rounded-[1.6rem]',
-    dot: 'left-3.5 top-3.5 h-2.5 w-2.5',
-    lineOne: 'left-3.5 right-3.5 top-[26px] h-2',
-    lineTwo: 'left-3.5 right-6 top-[34px] h-2',
+    mark: 'h-14 w-14',
+    dot: 'left-3.5 right-3.5 top-[15px] h-1.5',
+    lineOne: 'left-3.5 right-3.5 top-[25px] h-1.5',
+    lineTwo: 'left-3.5 right-6 top-[35px] h-1.5',
     title: 'text-2xl',
     subtitle: 'text-xs',
   },
@@ -79,22 +79,22 @@ export function Logo({
     <div className={cn('inline-flex items-center', sizeStyle.wrapper, className)}>
       <span
         className={cn(
-          'relative isolate flex shrink-0 overflow-hidden bg-[hsl(var(--warm-900))] shadow-raised ring-1',
+          'relative isolate flex shrink-0 overflow-hidden bg-warm-900 ring-1',
           sizeStyle.mark,
           themeStyle.ring
         )}
         aria-hidden="true"
       >
-        <span className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,_rgba(255,255,255,0.28),_transparent_48%),linear-gradient(135deg,hsl(var(--terracotta)),hsl(var(--warm-900))_65%,hsl(var(--sage-dark)))]" />
-        <span className={cn('absolute rounded-full bg-white/95 shadow-sm', sizeStyle.dot)} />
-        <span className={cn('absolute rounded-full bg-white/90 shadow-sm', sizeStyle.lineOne)} />
-        <span className={cn('absolute rounded-full bg-white/65 shadow-sm', sizeStyle.lineTwo)} />
+        {/* A ruled sheet: the cited line in magenta, the rest in paper. */}
+        <span className={cn('absolute bg-primary', sizeStyle.dot)} />
+        <span className={cn('absolute bg-white', sizeStyle.lineOne)} />
+        <span className={cn('absolute bg-white/60', sizeStyle.lineTwo)} />
       </span>
 
       <span className="flex flex-col">
         <span
           className={cn(
-            'font-serif font-semibold leading-none tracking-tight',
+            'font-display font-semibold leading-none tracking-[-0.02em]',
             sizeStyle.title,
             themeStyle.title
           )}
@@ -104,7 +104,7 @@ export function Logo({
         {showTagline ? (
           <span
             className={cn(
-              'mt-1 font-sans uppercase tracking-[0.2em]',
+              'mt-1 font-serif',
               sizeStyle.subtitle,
               themeStyle.subtitle
             )}
