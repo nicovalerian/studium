@@ -119,20 +119,6 @@ export async function POST(request: Request) {
       content: m.content,
     }));
 
-    const { error: userMessageError } = await supabase
-      .from('messages')
-      .insert({ class_id, user_id: user.id, role: 'user', content: message });
-
-    if (userMessageError) {
-      console.error('User message insert error:', {
-        requestId,
-        classId: class_id,
-        userId: user.id,
-        error: userMessageError,
-      });
-      return NextResponse.json({ error: 'Failed to save user message.' }, { status: 500 });
-    }
-
     const chunks = await searchSimilarChunks(supabase, class_id, message);
     let context = buildContext(chunks);
 
@@ -183,6 +169,22 @@ export async function POST(request: Request) {
         },
         { status: 429 }
       );
+    }
+
+    // The question is saved only once there is an answer to save with it, so a failed or
+    // rate-limited send leaves nothing behind and "Try again" does not store it twice.
+    const { error: userMessageError } = await supabase
+      .from('messages')
+      .insert({ class_id, user_id: user.id, role: 'user', content: message });
+
+    if (userMessageError) {
+      console.error('User message insert error:', {
+        requestId,
+        classId: class_id,
+        userId: user.id,
+        error: userMessageError,
+      });
+      return NextResponse.json({ error: 'Failed to save user message.' }, { status: 500 });
     }
 
     const sources = chunks.map((c) => ({
