@@ -2,9 +2,9 @@
 
 import Link from 'next/link';
 import { motion } from 'framer-motion';
-import { ArrowLeft, CheckCircle2, RotateCcw } from 'lucide-react';
+import { ArrowLeft, RotateCcw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { easeOut, spring } from '@/lib/motion';
+import { easeOut } from '@/lib/motion';
 
 interface CompletionScreenProps {
   totalReviewed: number;
@@ -29,31 +29,20 @@ export function CompletionScreen({
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={easeOut}
-      className="flex min-h-[500px] w-full flex-col items-center justify-center p-8 text-center"
+      className="flex min-h-[500px] w-full flex-col items-start justify-center py-12 sm:mx-auto sm:max-w-3xl"
       role="status"
     >
-      <motion.div
-        initial={{ scale: 0.6, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        transition={{ ...spring, delay: 0.08 }}
-        className="mb-6"
-      >
-        <CheckCircle2 className="h-14 w-14 text-sage-dark" strokeWidth={1.75} aria-hidden="true" />
-      </motion.div>
-
-      <h2 className="mb-2 text-3xl font-semibold text-warm-900">Review complete</h2>
-      <dl className="mb-8 mt-2 grid w-full max-w-sm grid-cols-3 gap-2">
-        {[
-          { label: 'Got it', value: got, tone: 'text-sage-dark' },
-          { label: 'Missed', value: missed, tone: 'text-terracotta-dark' },
-          { label: 'Skipped', value: skipped, tone: 'text-warm-600' },
-        ].map((item) => (
-          <div key={item.label} className="rounded-xl border border-warm-200 bg-white px-3 py-3">
-            <dt className="text-xs font-medium text-warm-500">{item.label}</dt>
-            <dd className={`mt-1 text-2xl font-semibold tabular-nums ${item.tone}`}>{item.value}</dd>
-          </div>
-        ))}
-      </dl>
+      <h2 className="font-display text-[clamp(3.5rem,9vw,7rem)] font-bold leading-[0.88] tracking-[-0.045em]">
+        {got} of {totalReviewed}.
+      </h2>
+      <p className="mb-8 mt-5 max-w-[40ch] text-xl leading-[1.45] text-warm-900">
+        {missed > 0
+          ? `You missed ${missed}. Go through ${missed === 1 ? 'it' : 'just those'} while it’s fresh.`
+          : skipped > 0
+            ? 'Nothing marked as missed.'
+            : 'You had every one.'}
+        {skipped > 0 ? ` ${skipped} skipped.` : ''}
+      </p>
 
       <div className="flex flex-col gap-3 sm:flex-row">
         {missed > 0 ? (

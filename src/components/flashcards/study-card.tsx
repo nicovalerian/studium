@@ -1,7 +1,6 @@
 'use client';
 
 import { motion } from 'framer-motion';
-import { RotateCw } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { spring } from '@/lib/motion';
 import { Flashcard } from './flashcard-item';
@@ -13,7 +12,7 @@ interface StudyCardProps {
 }
 
 const faceClass =
-  'absolute inset-0 flex flex-col items-center justify-center border border-t-2 border-warm-300 border-t-warm-900 px-8 py-16 text-center [backface-visibility:hidden] sm:px-12';
+  'absolute inset-0 flex flex-col items-start justify-end border-2 border-warm-900 px-7 py-7 text-left [backface-visibility:hidden] sm:px-10 sm:py-9';
 
 export function StudyCard({ flashcard, isFlipped, onFlip }: StudyCardProps) {
   return (
@@ -26,7 +25,7 @@ export function StudyCard({ flashcard, isFlipped, onFlip }: StudyCardProps) {
         initial={false}
         animate={{ rotateY: isFlipped ? 180 : 0 }}
         transition={spring}
-        className="group relative h-full w-full cursor-pointer [transform-style:preserve-3d] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background"
+        className="group relative h-full w-full cursor-pointer [transform-style:preserve-3d] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-transparent"
       >
         <span
           className={cn(
@@ -35,29 +34,25 @@ export function StudyCard({ flashcard, isFlipped, onFlip }: StudyCardProps) {
           )}
           aria-hidden={isFlipped}
         >
-          <span className="absolute left-6 top-5 font-serif text-[15px] font-medium text-warm-500">
+          <span className="absolute left-7 top-6 sm:left-10 font-sans text-base font-bold text-warm-600">
             Question
           </span>
-          <span className="max-w-xl text-balance font-serif text-[28px] leading-[1.35] text-warm-900">
+          <span className="max-h-full max-w-[26ch] overflow-y-auto font-display text-[clamp(1.75rem,4.4vw,3rem)] font-bold pb-1.5 leading-[1.08] tracking-[-0.03em] text-warm-900">
             {flashcard.front}
           </span>
-          <RotateCw
-            className="absolute bottom-6 right-6 h-5 w-5 text-warm-300 transition-colors group-hover:text-primary"
-            aria-hidden="true"
-          />
         </span>
 
         <span
           className={cn(
             faceClass,
-            'bg-warm-50 [transform:rotateY(180deg)]'
+            'bg-marker-yellow [transform:rotateY(180deg)]'
           )}
           aria-hidden={!isFlipped}
         >
-          <span className="absolute left-6 top-5 font-serif text-[15px] font-medium text-primary">
+          <span className="absolute left-7 top-6 sm:left-10 font-sans text-base font-bold text-warm-900">
             Answer
           </span>
-          <span className="max-w-xl text-balance font-serif text-[28px] leading-[1.35] text-warm-900">
+          <span className="max-h-full max-w-[26ch] overflow-y-auto font-display text-[clamp(1.75rem,4.4vw,3rem)] font-bold pb-1.5 leading-[1.08] tracking-[-0.03em] text-warm-900">
             {flashcard.back}
           </span>
         </span>

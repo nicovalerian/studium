@@ -13,17 +13,14 @@ export function ProgressBar({ current, done, total }: ProgressBarProps) {
   const progress = Math.min(100, (done / total) * 100);
 
   return (
-    <div className="w-full max-w-md space-y-2">
-      <div className="flex justify-between text-sm text-warm-500">
-        <span className="font-medium text-warm-700">Progress</span>
-        <span className="tabular-nums" aria-live="polite">
-          Card {current} of {total}
-        </span>
-      </div>
+    <div className="w-full space-y-2">
+      <p className="font-bold tabular-nums text-warm-900" aria-live="polite">
+        Card {current} of {total}
+      </p>
       <Progress
         value={progress}
         aria-label={`Card ${current} of ${total}`}
-        className="h-1.5 bg-warm-200"
+        className="h-2.5 border-2 border-warm-900 bg-white"
       />
     </div>
   );

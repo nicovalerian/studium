@@ -5,7 +5,7 @@ import { searchSimilarChunks, buildContext } from '@/lib/embeddings/search';
 import type { ChatMessage } from '@/lib/ai/types';
 import { EMAIL_VERIFICATION_REQUIRED_ERROR_CODE } from '@/lib/auth/access';
 
-/** Enough of each passage to recognise it in the source popover. */
+/** Enough of each passage to recognise it beside the answer. */
 const SOURCE_PREVIEW_CHARS = 320;
 
 const MAX_FALLBACK_CONTEXT_LENGTH = 4000;

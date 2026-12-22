@@ -2,10 +2,10 @@
 
 import { useEffect, useRef } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { MessageCircle } from 'lucide-react';
 import { TypingLoader } from '@/components/ui/typing-loader';
 import { easeOut } from '@/lib/motion';
-import { AssistantAvatar, Message, MessageProps } from './message';
+import type { MarkerMap } from '@/lib/markers';
+import { Message, MessageProps } from './message';
 
 export type NotesState = 'none' | 'processing' | 'ready';
 
@@ -16,6 +16,7 @@ interface ChatContainerProps {
   onSuggest?: (prompt: string) => void;
   onRetry?: (index: number) => void;
   onShowDocument?: (documentId: string) => void;
+  markers?: MarkerMap;
 }
 
 const SUGGESTIONS = [
@@ -28,15 +29,15 @@ const SUGGESTIONS = [
 const EMPTY_COPY: Record<NotesState, { title: string; body: string }> = {
   none: {
     title: 'Start with a document',
-    body: 'Upload a PDF or DOCX from your course. Answers come from what you upload, with the source named under each one.',
+    body: 'Upload a PDF or DOCX from your course. Answers come from what you upload, with the lines they used marked beside them.',
   },
   processing: {
     title: 'Reading your notes',
     body: 'Your documents are being split and indexed. You can ask as soon as one shows Ready.',
   },
   ready: {
-    title: 'Ask your notes',
-    body: 'Every answer is drawn from your documents, and the passages it used open from the chips under it.',
+    title: 'What are you stuck on?',
+    body: 'Answers are drawn from your files, with the lines they came from marked beside them.',
   },
 };
 
@@ -47,30 +48,34 @@ export function ChatContainer({
   onSuggest,
   onRetry,
   onShowDocument,
+  markers,
 }: ChatContainerProps) {
-  const bottomRef = useRef<HTMLDivElement>(null);
+  const scrollerRef = useRef<HTMLDivElement>(null);
   const reduceMotion = useReducedMotion();
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' });
+    // Scrolls the conversation only; scrollIntoView would move the whole page too.
+    const scroller = scrollerRef.current;
+    scroller?.scrollTo({ top: scroller.scrollHeight, behavior: reduceMotion ? 'auto' : 'smooth' });
   }, [messages, isLoading, reduceMotion]);
 
   if (messages.length === 0 && !isLoading) {
     const copy = EMPTY_COPY[notesState];
     return (
       <div className="flex flex-1 overflow-y-auto">
-        <div className="m-auto flex w-full max-w-xl flex-col items-center p-6 text-center sm:p-8">
-          <MessageCircle className="mb-4 h-8 w-8 text-primary" strokeWidth={1.75} aria-hidden="true" />
-          <h2 className="mb-2 font-display text-xl font-semibold text-warm-800">{copy.title}</h2>
-          <p className="max-w-md text-pretty leading-relaxed text-warm-500">{copy.body}</p>
+        <div className="mt-auto w-full max-w-3xl p-6 sm:p-10">
+          <h2 className="max-w-[14ch] font-display text-[clamp(2.5rem,5vw,4.25rem)] font-bold leading-[0.92] tracking-[-0.04em]">
+            {copy.title}
+          </h2>
+          <p className="mt-4 max-w-[46ch] text-pretty text-[17px] leading-[1.5] text-warm-700">{copy.body}</p>
           {notesState === 'ready' && onSuggest ? (
-            <ul className="mt-6 flex flex-wrap justify-center gap-2" aria-label="Suggested questions">
+            <ul className="mt-8 border-t-2 border-warm-900" aria-label="Suggested questions">
               {SUGGESTIONS.map((prompt) => (
-                <li key={prompt}>
+                <li key={prompt} className="border-b-2 border-warm-900">
                   <button
                     type="button"
                     onClick={() => onSuggest(prompt)}
-                    className="min-h-10 cursor-pointer rounded-sm border border-warm-300 bg-white px-4 py-2 text-left font-serif text-[15px] text-warm-800 transition-colors hover:border-primary/50 hover:text-warm-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="min-h-12 w-full cursor-pointer px-2 py-2.5 text-left text-[17px] font-bold text-warm-900 transition-colors hover:bg-marker-yellow focus-visible:outline-offset-[-4px]"
                   >
                     {prompt}
                   </button>
@@ -84,12 +89,12 @@ export function ChatContainer({
   }
 
   return (
-    <div className="flex flex-1 overflow-y-auto px-4 py-6 sm:px-6">
+    <div ref={scrollerRef} className="relative flex flex-1 overflow-y-auto px-5 py-7 sm:px-10">
       <div
         role="log"
         aria-live="polite"
         aria-label="Conversation with the study assistant"
-        className="mx-auto flex w-full max-w-3xl flex-col gap-2"
+        className="flex w-full max-w-[66rem] flex-col"
       >
         {messages.map((msg, index) => (
           <Message
@@ -97,6 +102,7 @@ export function ChatContainer({
             {...msg}
             onRetry={msg.status === 'failed' && onRetry ? () => onRetry(index) : undefined}
             onShowDocument={onShowDocument}
+            markers={markers}
           />
         ))}
 
@@ -108,18 +114,16 @@ export function ChatContainer({
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, transition: { duration: 0.12 } }}
               transition={easeOut}
-              className="flex w-full gap-3 py-3"
+              className="mt-4"
             >
-              <AssistantAvatar />
-              <div className="flex items-center gap-3 rounded-2xl rounded-bl-md border border-warm-200 bg-white px-4 py-3 shadow-raised">
+              <div className="flex items-center gap-3">
                 <TypingLoader label="The study assistant is writing a reply" />
-                <span className="text-sm text-warm-500">Searching your notes</span>
+                <span className="text-[17px] text-warm-600">Looking through your files</span>
               </div>
             </motion.div>
           )}
         </AnimatePresence>
 
-        <div ref={bottomRef} />
       </div>
     </div>
   );

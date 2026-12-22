@@ -150,12 +150,12 @@ export function FlashcardItem({
           className="flex min-h-11 min-w-0 flex-1 cursor-pointer items-start gap-3 rounded-xl px-3.5 py-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           {typeof index === 'number' ? (
-            <span className="mt-[3px] w-5 shrink-0 text-right font-mono text-xs tabular-nums text-warm-500">
+            <span className="mt-[3px] w-5 shrink-0 text-right text-xs tabular-nums text-warm-500">
               {index + 1}
             </span>
           ) : null}
           <span className="min-w-0 flex-1">
-            <span className="block font-serif text-[16px] leading-snug text-warm-900">
+            <span className="block font-sans text-[16px] leading-snug text-warm-900">
               {flashcard.front}
             </span>
             <span className="mt-1.5 inline-flex items-center gap-1 text-xs font-medium text-primary">
@@ -197,7 +197,7 @@ export function FlashcardItem({
       <div
         id={`flashcard-${flashcard.id}-answer`}
         hidden={!isOpen}
-        className="mx-3.5 mb-3 ml-[2.9rem] border-l-2 border-warm-800 px-3 py-1 font-serif text-[16px] leading-snug text-warm-800"
+        className="mx-3.5 mb-3 ml-[2.9rem] border-l-2 border-warm-800 px-3 py-1 font-sans text-[16px] leading-snug text-warm-800"
       >
         <span className="sr-only">Answer: </span>
         {flashcard.back}

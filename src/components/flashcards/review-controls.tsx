@@ -36,7 +36,7 @@ export function ReviewControls({
             variant="outline"
             size="lg"
             onClick={() => onMark('missed')}
-            className="min-w-0 flex-1 border-primary/40 text-terracotta-dark hover:bg-terracotta-light sm:min-w-[9.5rem] sm:flex-none"
+            className="min-w-0 flex-1 sm:min-w-[9.5rem] sm:flex-none"
             aria-keyshortcuts="1"
           >
             <X aria-hidden="true" />
@@ -71,7 +71,7 @@ export function ReviewControls({
 
         <Button
           type="button"
-          variant="outline"
+          variant={isFlipped ? 'outline' : 'default'}
           size="lg"
           onClick={onFlip}
           className="min-w-0 flex-1 px-3 sm:min-w-[10rem] sm:flex-none sm:px-6"
@@ -84,16 +84,16 @@ export function ReviewControls({
         <Button
           type="button"
           size="lg"
-          variant={isFlipped ? 'outline' : isLast ? 'success' : 'default'}
+          variant="outline"
           onClick={onNext}
           className="min-w-0 flex-1 px-3 sm:min-w-[8.5rem] sm:flex-none sm:px-6"
           aria-keyshortcuts="ArrowRight"
         >
-          {isLast ? 'Finish' : isFlipped ? 'Skip' : 'Next'}
+          {isLast ? 'Finish' : 'Skip'}
           {isLast ? <Check aria-hidden="true" /> : <ArrowRight aria-hidden="true" />}
         </Button>
 
-        <span className="mx-1 hidden h-8 w-px bg-warm-200 sm:block" aria-hidden="true" />
+        <span className="mx-1 hidden h-8 w-px bg-warm-900/30 sm:block" aria-hidden="true" />
 
         <Button
           type="button"
@@ -103,14 +103,14 @@ export function ReviewControls({
           aria-pressed={isShuffled}
           aria-label={isShuffled ? 'Restore original order' : 'Shuffle cards'}
           className={cn(
-            isShuffled ? 'bg-sage-light text-sage-dark hover:bg-sage-light' : 'text-warm-500'
+            isShuffled ? 'bg-sage-light text-sage-dark hover:bg-sage-light' : 'text-warm-900 hover:bg-white/60'
           )}
         >
           <Shuffle aria-hidden="true" />
         </Button>
       </div>
 
-      <p className="hidden flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs text-warm-500 [@media(hover:hover)]:flex">
+      <p className="hidden flex-wrap items-center justify-center gap-x-4 gap-y-1 text-sm text-warm-800 [@media(hover:hover)]:flex">
         <span className="inline-flex items-center gap-1.5">
           <kbd>Space</kbd> flip
         </span>

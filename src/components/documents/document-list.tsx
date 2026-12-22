@@ -1,8 +1,7 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { FileText, Loader2, CheckCircle, XCircle, Trash2, AlertTriangle } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
+import { useEffect, useState, type CSSProperties } from 'react';
+import { FileText, Loader2, Trash2, AlertTriangle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
@@ -19,6 +18,7 @@ import {
 import { AnimatePresence, motion } from 'framer-motion';
 import { useToast } from '@/hooks/use-toast';
 import { easeOut } from '@/lib/motion';
+import { markerColor, type MarkerMap } from '@/lib/markers';
 import { cn } from '@/lib/utils';
 
 interface Document {
@@ -33,25 +33,25 @@ interface DocumentListProps {
   documents: Document[];
   onDocumentsDeleted?: () => void;
   isReadOnly?: boolean;
-  /** A document to scroll to and outline, e.g. after "Show in Documents" on a source chip. */
+  /** A document to scroll to and outline, e.g. after its name is pressed beside an answer. */
   highlightedId?: string | null;
+  markers?: MarkerMap;
 }
 
 const statusConfig = {
-  pending: { label: 'Pending', variant: 'neutral', icon: Loader2, spin: true },
-  processing: { label: 'Processing', variant: 'info', icon: Loader2, spin: true },
-  completed: { label: 'Ready', variant: 'success', icon: CheckCircle, spin: false },
-  failed: { label: 'Failed', variant: 'danger', icon: XCircle, spin: false },
+  pending: { label: 'Waiting to be read', busy: true, tone: 'text-warm-600' },
+  processing: { label: 'Reading it now', busy: true, tone: 'text-warm-600' },
+  completed: { label: 'Ready', busy: false, tone: 'text-warm-600' },
+  failed: { label: 'Couldn’t be read', busy: false, tone: 'font-bold text-destructive' },
 } as const;
 
-function StatusBadge({ status }: { status: Document['embedding_status'] }) {
+function Status({ status }: { status: Document['embedding_status'] }) {
   const config = statusConfig[status];
-  const Icon = config.icon;
   return (
-    <Badge variant={config.variant} className="w-fit">
-      <Icon className={cn('h-3 w-3', config.spin && 'animate-spin')} aria-hidden="true" />
+    <span className={cn('inline-flex items-center gap-1.5', config.tone)}>
+      {config.busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" /> : null}
       {config.label}
-    </Badge>
+    </span>
   );
 }
 
@@ -60,6 +60,7 @@ export function DocumentList({
   onDocumentsDeleted,
   isReadOnly = false,
   highlightedId = null,
+  markers,
 }: DocumentListProps) {
   useEffect(() => {
     if (!highlightedId) return;
@@ -255,17 +256,19 @@ export function DocumentList({
                     aria-label={`Select ${doc.display_name || doc.filename}`}
                   />
                 ) : null}
-                <FileText className="h-5 w-5 shrink-0 text-warm-400" aria-hidden="true" />
+                
                 <div className="min-w-0 flex-1">
                   <p
-                    className="line-clamp-2 break-words text-sm font-semibold text-warm-800"
+                    className="break-words text-[16px] font-bold leading-snug text-warm-900"
                     title={doc.display_name || doc.filename}
                   >
-                    {doc.display_name || doc.filename}
+                    <span className="mark-static" style={{ '--marker': markerColor(markers?.[doc.id]) } as CSSProperties}>
+                      {doc.display_name || doc.filename}
+                    </span>
                   </p>
-                  <div className="mt-1.5 flex flex-wrap items-center gap-2">
-                    <StatusBadge status={doc.embedding_status} />
-                    <time dateTime={doc.created_at} className="text-xs tabular-nums text-warm-500">
+                  <div className="mt-1 flex flex-wrap items-center gap-x-3 text-sm">
+                    <Status status={doc.embedding_status} />
+                    <time dateTime={doc.created_at} className="tabular-nums text-warm-500">
                       {new Date(doc.created_at).toLocaleDateString(undefined, {
                         month: 'short',
                         day: 'numeric',

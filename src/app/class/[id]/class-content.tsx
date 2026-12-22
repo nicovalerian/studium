@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { FileUpload } from '@/components/documents/file-upload';
@@ -45,6 +45,7 @@ import {
 } from '@/lib/auth/access';
 import { WorkspaceAccessBanner, WorkspaceAccessDialog } from '@/components/auth/access-gate';
 import { DesktopOnlyGate } from '@/components/layout/desktop-only-gate';
+import { assignMarkers } from '@/lib/markers';
 import { AnimatedBackground } from '@/components/ui/animated-background';
 
 interface Document {
@@ -428,6 +429,7 @@ export function ClassContent({
     router.push('/login');
   };
 
+  const markers = useMemo(() => assignMarkers(documents), [documents]);
   const readyCount = documents.filter((doc) => doc.embedding_status === 'completed').length;
   const notesState: NotesState =
     readyCount > 0
@@ -439,8 +441,8 @@ export function ClassContent({
   return (
     <DesktopOnlyGate>
       <>
-        <div className="flex h-svh min-h-[640px] flex-col bg-warm-100">
-          <header className="relative z-20 flex h-16 shrink-0 items-center justify-between border-b-2 border-warm-900 bg-background px-4 sm:px-6">
+        <div className="relative flex h-svh min-h-[560px] overflow-hidden flex-col bg-white">
+          <header className="relative z-20 flex h-16 shrink-0 items-center justify-between border-b-2 border-warm-900 bg-marker-yellow px-4 sm:px-6">
             <div className="flex items-center gap-3">
               <Link
                 href="/"
@@ -457,7 +459,7 @@ export function ClassContent({
                   <button
                     type="button"
                     aria-label="Account"
-                    className="relative h-10 w-10 cursor-pointer overflow-hidden rounded-full border border-warm-300 bg-white transition-colors duration-200 hover:border-warm-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                    className="relative h-10 w-10 cursor-pointer overflow-hidden rounded-full border-2 border-warm-900 bg-white transition-colors duration-200 hover:border-warm-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                   >
                     {user.user_metadata?.avatar_url ? (
                       <Image
@@ -522,21 +524,21 @@ export function ClassContent({
             />
           ) : null}
 
-          <div className="flex min-h-0 flex-1 flex-col overflow-hidden lg:flex-row lg:gap-3 lg:p-3">
+          <div className="flex min-h-0 flex-1 flex-col overflow-hidden lg:flex-row">
             <aside
-              className={`relative z-10 min-h-0 w-full flex-1 flex-col bg-card lg:flex lg:w-[22rem] lg:flex-none lg:rounded-2xl lg:border lg:shadow-panel ${
+              className={`relative z-10 min-h-0 w-full flex-1 flex-col bg-card lg:flex lg:w-[22rem] lg:flex-none lg:border-r-2 lg:border-warm-900 ${
                 mobilePane === 'panel' ? 'flex' : 'hidden'
               }`}
             >
               <div
                 role="tablist"
                 aria-label="Workspace panels"
-                className="hidden grid-cols-2 gap-1 border-b border-border bg-warm-50 p-1.5 lg:grid lg:rounded-t-2xl"
+                className="hidden grid-cols-2 border-b-2 border-warm-900 lg:grid"
               >
                 <AnimatedBackground
                   value={activeTab}
                   onValueChange={(value) => setActiveTab(value as 'documents' | 'flashcards')}
-                  className="rounded-lg bg-white shadow-raised ring-1 ring-border"
+                  className="bg-warm-900"
                 >
                   {[
                     { id: 'documents', label: 'Documents', icon: FileText },
@@ -548,12 +550,11 @@ export function ClassContent({
                       id={`workspace-tab-${tab.id}`}
                       aria-controls="workspace-panel"
                       type="button"
-                      className="flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold text-muted-foreground transition-colors duration-200 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[state=active]:text-primary"
+                      className="flex min-h-11 cursor-pointer items-center justify-center gap-2 px-4 text-[15px] font-bold text-warm-700 transition-colors duration-200 hover:text-warm-900 focus-visible:outline-offset-[-4px] data-[state=active]:text-white"
                     >
-                      <tab.icon className="h-4 w-4" aria-hidden="true" />
                       {tab.label}
                       {tab.id === 'flashcards' && flashcards.length > 0 ? (
-                        <span className="rounded-full bg-secondary px-1.5 py-0.5 text-xs tabular-nums text-secondary-foreground">
+                        <span className="tabular-nums">
                           {flashcards.length}
                         </span>
                       ) : null}
@@ -581,6 +582,7 @@ export function ClassContent({
                       onDocumentsDeleted={() => void refreshDocuments()}
                       isReadOnly={isReadOnly}
                       highlightedId={highlightedDocId}
+                      markers={markers}
                     />
                   </div>
                 ) : (
@@ -598,19 +600,18 @@ export function ClassContent({
 
             <main
               id="main-content"
-              className={`min-h-0 flex-1 flex-col overflow-hidden bg-white lg:flex lg:rounded-2xl lg:border lg:border-border lg:shadow-panel ${
+              className={`min-h-0 flex-1 flex-col overflow-hidden bg-white lg:flex ${
                 mobilePane === 'chat' ? 'flex' : 'hidden'
               }`}
               tabIndex={-1}
             >
-              <div className="flex h-14 shrink-0 items-center justify-between border-b border-border bg-white px-4 sm:px-5 lg:rounded-t-2xl">
+              <div className="flex min-h-12 shrink-0 items-center justify-between gap-4 border-b-2 border-warm-900 bg-white px-5 sm:px-10">
                 <div className="flex items-center gap-2.5">
-                  <MessageCircle className="h-5 w-5 text-primary" aria-hidden="true" />
-                  <div>
-                    <h1 className="line-clamp-1 font-sans text-sm font-semibold tracking-normal text-foreground">
+                  <div className="flex min-w-0 flex-wrap items-baseline gap-x-3">
+                    <h1 className="line-clamp-1 text-lg">
                       {className || 'Study assistant'}
                     </h1>
-                    <span className="block text-xs text-muted-foreground">
+                    <span className="block text-sm text-muted-foreground max-sm:hidden">
                       {readyCount === 1 ? 'Answers from 1 document' : `Answers from ${readyCount} documents`}
                     </span>
                   </div>
@@ -630,7 +631,7 @@ export function ClassContent({
                 </Button>
               </div>
 
-              <div className="flex min-h-0 flex-1 flex-col overflow-hidden bg-warm-50">
+              <div className="flex min-h-0 flex-1 flex-col overflow-hidden bg-white">
                 <ChatContainer
                   messages={messages}
                   isLoading={isLoading}
@@ -638,9 +639,10 @@ export function ClassContent({
                   onSuggest={(prompt) => chatInputRef.current?.fill(prompt)}
                   onRetry={handleRetry}
                   onShowDocument={handleShowDocument}
+                  markers={markers}
                 />
 
-                <div className="shrink-0 border-t border-border bg-white p-3 sm:p-4">
+                <div className="shrink-0 border-t-2 border-warm-900 bg-white px-3 py-3 sm:px-10 sm:py-4">
                   {rateLimit ? (
                     <RateLimitTimer
                       retryAfter={rateLimit.retryAfter}
@@ -671,7 +673,7 @@ export function ClassContent({
 
           <nav
             aria-label="Workspace views"
-            className="grid shrink-0 grid-cols-3 border-t border-border bg-white pb-[env(safe-area-inset-bottom)] lg:hidden"
+            className="grid shrink-0 grid-cols-3 border-t-2 border-warm-900 bg-white pb-[env(safe-area-inset-bottom)] lg:hidden"
           >
             {[
               { id: 'documents', label: 'Documents', icon: FileText, count: documents.length },
@@ -696,16 +698,13 @@ export function ClassContent({
                     }
                   }}
                   className={`relative flex min-h-14 cursor-pointer flex-col items-center justify-center gap-1 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring ${
-                    isActive ? 'text-primary' : 'text-warm-500 hover:text-warm-800'
+                    isActive ? 'bg-marker-yellow text-warm-900' : 'text-warm-600 hover:text-warm-900'
                   }`}
                 >
-                  {isActive ? (
-                    <span className="absolute inset-x-6 top-0 h-0.5 rounded-full bg-primary" aria-hidden="true" />
-                  ) : null}
                   <span className="relative">
                     <view.icon className="h-5 w-5" aria-hidden="true" />
                     {view.count > 0 ? (
-                      <span className="absolute -right-3 -top-1.5 rounded-full bg-secondary px-1 text-[10px] leading-4 tabular-nums text-secondary-foreground">
+                      <span className="absolute -right-3 -top-1.5 rounded-full bg-warm-900 px-1 text-[10px] leading-4 tabular-nums text-white">
                         {view.count}
                       </span>
                     ) : null}

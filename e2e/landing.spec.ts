@@ -10,12 +10,20 @@ test.describe('Landing Page', () => {
     await expect(page.getByRole('link', { name: /start studying/i }).first()).toBeVisible();
   });
 
-  test('displays features section', async ({ page }) => {
+  test('picking a question marks the lines that answer it', async ({ page }) => {
     await page.goto('/');
 
-    await expect(page.getByText(/upload source material/i)).toBeVisible();
-    await expect(page.getByText(/grounded ai chat/i)).toBeVisible();
-    await expect(page.getByText(/one-click flashcards/i)).toBeVisible();
+    await page.getByRole('button', { name: /how much can you hold at once/i }).click();
+    await expect(page.getByText(/nearer four chunks by cowan/i)).toBeVisible();
+    await expect(page.locator('[data-marked="true"]')).toHaveCount(2);
+  });
+
+  test('a sample card can be turned and marked', async ({ page }) => {
+    await page.goto('/');
+
+    await page.getByRole('button', { name: /show answer/i }).click();
+    await page.getByRole('button', { name: /got it/i }).click();
+    await expect(page.getByText(/card 2 of 4/i)).toBeVisible();
   });
 
   test('Start studying button links to dashboard', async ({ page }) => {

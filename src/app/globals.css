@@ -1,7 +1,8 @@
-/* Hallmark · theme: almanac (deal: manual) · redesign: full · scope: app + landing
-     critique: a stock indigo SaaS shell; now a reference sheet: slate stock, blue-black ink,
-     Hanken Grotesk heads, Newsreader for what is read, Plex Mono for figures, one deep magenta.
-     Tokens are HSL channels (Tailwind's opacity modifiers need them), converted from the theme's oklch. */
+/* Studium: a student's pencil case. Ballpoint blue on white paper, and highlighters that mean
+   something: every file has its own colour, and that colour marks every line quoted from it.
+   Familjen Grotesk sets headings, Atkinson Hyperlegible sets the interface and answers, and
+   STIX Two Text appears only on words that come from your files. Colours are HSL channels
+   (Tailwind's opacity modifiers need them). */
 
 @tailwind base;
 @tailwind components;
@@ -19,74 +20,77 @@
 
 @layer base {
   :root {
-    --sheet: 208 22% 92%;
-    --paper: 208 13% 80%;
-    --paper-2: 208 11% 76%;
+    --sheet: 0 0% 100%;
+    --paper: 228 45% 96%;
+    --paper-2: 228 40% 92%;
 
     --background: var(--paper);
-    --foreground: 208 55% 5%;
+    --foreground: 234 72% 17%;
 
     --card: var(--sheet);
-    --card-foreground: 208 24% 12%;
+    --card-foreground: 234 40% 20%;
 
     --popover: var(--sheet);
-    --popover-foreground: 208 24% 12%;
+    --popover-foreground: 234 40% 20%;
 
-    /* The one signal: deep chart magenta, kept to the primary action, links and the current state. */
-    --primary: 323 84% 32%;
-    --primary-foreground: 208 37% 96%;
+    --primary: 234 78% 43%;
+    --primary-foreground: 0 0% 100%;
 
-    --secondary: 208 16% 86%;
-    --secondary-foreground: 208 24% 12%;
+    --secondary: 228 45% 94%;
+    --secondary-foreground: 234 60% 22%;
 
-    --muted: 208 16% 88%;
-    --muted-foreground: 208 11% 30%;
+    --muted: 228 45% 95%;
+    --muted-foreground: 232 18% 40%;
 
-    --accent: 208 16% 86%;
-    --accent-foreground: 208 55% 5%;
+    --accent: 228 45% 94%;
+    --accent-foreground: 234 72% 17%;
 
-    --destructive: 2 62% 38%;
-    --destructive-foreground: 208 37% 96%;
+    --destructive: 354 76% 42%;
+    --destructive-foreground: 0 0% 100%;
 
-    --border: 206 8% 66%;
-    --input: 208 6% 45%;
-    --ring: 323 84% 32%;
+    --border: 230 30% 82%;
+    --input: 232 22% 58%;
+    --ring: 234 78% 43%;
 
-    --chart-1: 323 84% 32%;
+    --chart-1: 234 78% 43%;
     --chart-2: 205 16% 20%;
     --chart-3: 208 11% 30%;
     --chart-4: 206 8% 58%;
     --chart-5: 208 6% 45%;
 
-    /* Square surfaces; 2px on a control at most. */
-    --radius: 2px;
+    --radius: 5px;
+
+    /* Highlighters. Ink on any of them passes 7:1. */
+    --marker-yellow: 56 100% 62%;
+    --marker-pink: 334 100% 84%;
+    --marker-green: 112 78% 76%;
+    --marker-blue: 196 100% 80%;
+    --marker-orange: 32 100% 74%;
 
     --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
 
-    /* The slate scale, sheet to ink. */
-    --warm-50: 208 18% 88%;
+    --warm-50: 228 50% 97%;
     --warm-100: var(--paper);
-    --warm-200: 206 8% 66%;
-    --warm-300: 206 8% 56%;
-    --warm-400: 208 7% 38%;
-    --warm-500: 208 11% 28%;
-    --warm-600: 208 14% 21%;
-    --warm-700: 208 24% 12%;
-    --warm-800: 208 40% 8%;
-    --warm-900: 208 55% 5%;
+    --warm-200: 230 30% 84%;
+    --warm-300: 231 24% 70%;
+    --warm-400: 232 18% 46%;
+    --warm-500: 232 20% 38%;
+    --warm-600: 233 26% 32%;
+    --warm-700: 234 36% 25%;
+    --warm-800: 234 50% 21%;
+    --warm-900: 234 72% 17%;
 
-    --terracotta: 323 84% 32%;
-    --terracotta-light: 334 56% 91%;
-    --terracotta-dark: 322 100% 23%;
+    --terracotta: 234 78% 43%;
+    --terracotta-light: 228 80% 95%;
+    --terracotta-dark: 234 80% 33%;
 
-    /* No second hue: "ready" and "right" are ink on a paper step, not green. */
-    --sage: 205 16% 20%;
-    --sage-light: 208 16% 84%;
-    --sage-dark: 208 24% 12%;
+    --sage: 152 60% 28%;
+    --sage-light: 130 60% 90%;
+    --sage-dark: 152 72% 21%;
 
-    --sand: 208 7% 38%;
-    --sand-light: 208 16% 86%;
-    --sand-dark: 205 16% 20%;
+    --sand: 232 18% 46%;
+    --sand-light: 228 45% 94%;
+    --sand-dark: 234 50% 21%;
   }
 }
 
@@ -120,7 +124,7 @@
   h4,
   h5,
   h6 {
-    @apply text-balance font-display font-semibold text-[hsl(var(--warm-900))];
+    @apply text-balance font-display font-bold text-[hsl(var(--warm-900))];
     letter-spacing: -0.02em;
   }
 
@@ -136,17 +140,145 @@
 }
 
 @layer components {
-  .reveal-on-scroll {
-    opacity: 0;
-    transform: translateY(16px);
-    transition:
-      opacity 0.6s var(--ease-out-quint),
-      transform 0.6s var(--ease-out-quint);
+  /* A highlighter stroke. It runs line by line because the background spans the whole run. */
+  .mark {
+    background: linear-gradient(var(--marker), var(--marker)) no-repeat 0 60% / 0% 88%;
+    transition: background-size 0.2s linear;
   }
 
-  .reveal-on-scroll.is-visible {
-    opacity: 1;
-    transform: none;
+  .mark[data-marked='true'] {
+    background-size: 100% 88%;
+    animation: highlight 0.85s cubic-bezier(0.45, 0.05, 0.35, 1) both;
+    animation-delay: calc(0.15s + var(--order, 0) * 0.45s);
+  }
+
+  .mark-static {
+    background: linear-gradient(var(--marker), var(--marker)) no-repeat 0 60% / 100% 88%;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+    padding: 0 0.15em;
+  }
+
+  @keyframes highlight {
+    from {
+      background-size: 0% 88%;
+    }
+    to {
+      background-size: 100% 88%;
+    }
+  }
+
+  /* The landing's two sample pages. The one being quoted comes to the front. */
+  .pages {
+    position: relative;
+    min-width: 0;
+    height: 21rem;
+  }
+
+  .page {
+    position: absolute;
+    inset: 0;
+    overflow-y: auto;
+    background: hsl(var(--sheet));
+    padding: 1.5rem;
+    outline: 2px solid hsl(var(--warm-900));
+    outline-offset: -2px;
+    transition:
+      transform 0.5s var(--ease-out-quint),
+      opacity 0.2s;
+  }
+
+  .page-note {
+    display: none;
+  }
+
+  .pages[data-front='six'] .page[data-sheet='five'],
+  .pages[data-front='five'] .page[data-sheet='six'] {
+    transform: translate(10px, 10px);
+    z-index: 0;
+  }
+
+  .pages[data-front='six'] .page[data-sheet='six'],
+  .pages[data-front='five'] .page[data-sheet='five'] {
+    z-index: 1;
+  }
+
+  @media (min-width: 1024px) {
+    .pages {
+      height: auto;
+      min-height: 46rem;
+    }
+
+    .page {
+      inset: 2.5rem 2.5rem -4rem 0;
+      overflow: hidden;
+      padding: 3rem 3.25rem;
+      transform: rotate(-1.2deg);
+      transform-origin: 40% 0;
+    }
+
+    .pages[data-front='six'] .page[data-sheet='five'],
+    .pages[data-front='five'] .page[data-sheet='six'] {
+      transform: translate(2.75rem, -1.5rem) rotate(2.6deg);
+    }
+
+    .page-note {
+      display: block;
+      position: absolute;
+      bottom: 1rem;
+      left: 3.25rem;
+      z-index: 2;
+      font-size: 14px;
+      color: hsl(var(--warm-600));
+    }
+  }
+
+  .cta {
+    display: inline-flex;
+    min-height: 3.5rem;
+    align-items: center;
+    border-radius: var(--radius);
+    background: hsl(var(--primary));
+    padding: 0 1.75rem;
+    color: #fff;
+    font-size: 1.125rem;
+    font-weight: 700;
+    transition: background-color 0.15s;
+  }
+
+  .cta:hover {
+    background: hsl(var(--warm-900));
+  }
+
+  .cta-yellow {
+    background: hsl(var(--marker-yellow));
+    color: hsl(var(--warm-900));
+  }
+
+  .cta-yellow:hover {
+    background: #fff;
+  }
+
+  .text-link {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    font-size: 1rem;
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.25em;
+    text-decoration-color: transparent;
+    transition: text-decoration-color 0.15s;
+  }
+
+  .text-link:hover {
+    text-decoration-color: currentColor;
+  }
+
+  .cta-yellow:focus-visible,
+  footer .text-link:focus-visible {
+    outline-color: hsl(var(--marker-yellow));
   }
 
   @keyframes fade-in {
@@ -215,13 +347,6 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
-
-  .reveal-on-scroll,
-  .reveal-on-scroll.is-visible {
-    opacity: 1;
-    transform: none;
-    transition: none;
-  }
 }
 
 ::-webkit-scrollbar {
@@ -246,6 +371,6 @@
 }
 
 ::selection {
-  background: hsl(var(--primary) / 0.18);
+  background: hsl(var(--marker-yellow));
   color: hsl(var(--warm-900));
 }

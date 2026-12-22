@@ -17,7 +17,7 @@ interface LoginPageProps {
 const benefits = [
   'Your classes and their files',
   'Every conversation, with the files each answer used',
-  'Your flashcards and what you missed last round',
+  'Your flashcards, with the edits you made',
 ];
 
 export default async function LoginPage({ searchParams }: LoginPageProps) {
@@ -38,10 +38,10 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
   return (
     <main
       id="main-content"
-      className="grid min-h-svh bg-warm-50 lg:grid-cols-[0.9fr_1.1fr]"
+      className="grid min-h-svh bg-white lg:grid-cols-[0.9fr_1.1fr]"
       tabIndex={-1}
     >
-      <section className="hidden border-r-2 border-warm-900 bg-background px-10 py-9 lg:flex lg:flex-col">
+      <section className="hidden border-r-2 border-warm-900 bg-marker-yellow px-10 py-9 lg:flex lg:flex-col">
         <Link
           href="/"
           className="w-fit focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
@@ -50,15 +50,15 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
         </Link>
 
         <div className="my-auto max-w-lg py-16">
-          <h1 className="font-display text-5xl font-semibold leading-[1.04] text-warm-900 xl:text-6xl">
+          <h1 className="font-display text-[clamp(3.5rem,6vw,6rem)] font-bold leading-[0.88] tracking-[-0.045em]">
             Pick up where your notes left off.
           </h1>
-          <p className="mt-6 font-serif text-xl leading-8 text-warm-700">
+          <p className="mt-6 font-sans text-xl leading-8 text-warm-700">
             Signing in brings back:
           </p>
           <ul className="mt-4 border-t-2 border-warm-900">
             {benefits.map((text) => (
-              <li key={text} className="border-b border-warm-300 py-3 font-serif text-lg text-warm-800">
+              <li key={text} className="border-b-2 border-warm-900 py-3 font-sans text-lg text-warm-800">
                 {text}
               </li>
             ))}
@@ -78,13 +78,13 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
           <div className="mb-8 lg:hidden">
             <Logo size="md" showTagline tagline="Study from source" />
           </div>
-          <h2 className="font-display text-4xl font-semibold tracking-[-0.035em] text-warm-900">
+          <h2 className="font-display text-4xl font-bold tracking-[-0.035em] text-warm-900">
             {initialMode === 'signup' ? 'Create your workspace' : 'Continue studying'}
           </h2>
-          <p className="mt-3 text-base leading-7 text-warm-500">
+          <p className="mt-3 text-base leading-7 text-warm-600">
             Use Google for the quickest route, or continue with your email.
           </p>
-          <div className="mt-8 rounded-2xl border border-warm-200 bg-white p-5 shadow-panel sm:p-7">
+          <div className="mt-8">
             <AuthPanel nextPath={nextPath} initialMode={initialMode} initialError={initialError} />
           </div>
         </div>

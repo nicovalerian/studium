@@ -1,109 +1,81 @@
-import Image from 'next/image';
-import Link from 'next/link';
+import { TryCards } from '@/components/landing/try-cards';
 
-/** What the app does to a file, step by step. Every figure is read from the code. */
-const pipeline = [
-  { step: 'Upload', does: 'Reads the text out of a PDF or DOCX.', figure: 'up to 10 MB' },
-  { step: 'Split', does: 'Cuts the text into overlapping passages.', figure: '2,000 chars, 200 overlap' },
-  { step: 'Embed', does: 'Turns each passage into a vector with all-MiniLM-L6-v2.', figure: '384 dimensions' },
+/** How the text is cut. Drawn to scale: 2,000 characters a passage, 200 shared with the next. */
+const PASSAGES = [0, 1800, 3600, 5400];
+const TOTAL = 7400;
+
+const facts = [
   {
-    step: 'Search',
-    does: 'Finds the passages closest to your question, loosening the match until one fits.',
-    figure: '0.70 to 0.20',
+    title: 'What it can read',
+    body: 'PDF and DOCX, up to 10 MB each. A scan is a picture with no text in it, so Studium turns it down and says why. Past about 22,500 words it reads the start and tells you it stopped.',
   },
-  { step: 'Answer', does: 'Writes from those passages and names each file it used.', figure: 'top 5 passages' },
-] as const;
-
-const reviewKeys = [
-  { key: 'Space', does: 'turns the card' },
-  { key: '1', does: 'marks it missed' },
-  { key: '2', does: 'marks it got' },
-] as const;
+  {
+    title: 'How it finds the line',
+    body: 'Your question is compared with every passage in the class. The closest five go to the assistant, and those are the ones you see beside the answer.',
+  },
+  {
+    title: 'When you delete a file',
+    body: 'Its passages go with it. Later answers can’t use them.',
+  },
+];
 
 export function Features() {
   return (
     <>
-      <section id="how-it-works" className="scroll-mt-8 bg-background pb-20 sm:pb-24">
-        <div className="mx-auto max-w-[78rem] px-5 sm:px-8">
-          <div className="border-t-2 border-warm-900 bg-sheet px-5 pb-6 pt-6 sm:px-8 sm:pb-8">
-            <h2 className="font-display text-3xl font-semibold leading-tight tracking-[-0.02em] text-warm-900 sm:text-4xl">
-              How a file is read
+      <section id="cards" className="scroll-mt-4 bg-marker-pink text-warm-900">
+        <div className="mx-auto grid max-w-[90rem] items-center gap-10 px-5 py-16 sm:px-10 sm:py-24 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-20">
+          <TryCards />
+          <div className="min-w-0 max-lg:order-first">
+            <h2 className="font-display text-[clamp(2.75rem,5.4vw,5rem)] font-bold leading-[0.9] tracking-[-0.04em]">
+              Now close the page.
             </h2>
-
-            <div className="mt-6 overflow-x-auto">
-              <table className="w-full min-w-[36rem] border-collapse text-left">
-                <thead>
-                  <tr className="border-b-2 border-warm-800">
-                    <th scope="col" className="w-28 py-2 pr-4 font-serif text-sm font-medium text-warm-500">
-                      Step
-                    </th>
-                    <th scope="col" className="py-2 pr-4 font-serif text-sm font-medium text-warm-500">
-                      What Studium does
-                    </th>
-                    <th scope="col" className="py-2 text-right font-serif text-sm font-medium text-warm-500">
-                      Figure
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {pipeline.map((row) => (
-                    <tr key={row.step} className="border-t border-warm-200 first:border-t-0">
-                      <th scope="row" className="py-3.5 pr-4 align-baseline font-display text-base font-semibold text-warm-900">
-                        {row.step}
-                      </th>
-                      <td className="py-3.5 pr-4 align-baseline font-serif text-[17px] leading-[1.5] text-warm-700">
-                        {row.does}
-                      </td>
-                      <td className="whitespace-nowrap py-3.5 text-right align-baseline font-mono text-sm tabular-nums text-warm-900">
-                        {row.figure}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <p className="mt-6 max-w-[34ch] text-lg leading-[1.5] sm:text-xl">
+              Studium writes flashcards from the same files. Say it out loud, turn the card, and be
+              honest about whether you had it.
+            </p>
           </div>
         </div>
       </section>
 
-      <section id="simple-by-design" className="scroll-mt-8 border-t border-warm-300 bg-warm-50 py-20 sm:py-24">
-        <div className="mx-auto grid max-w-[78rem] items-center gap-10 px-5 sm:px-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-14">
-          <figure className="min-w-0">
-            <Image
-              src="/landing/review.webp"
-              alt="Flashcard review: the answer side of a card about the working memory model, with Missed it and Got it buttons under it"
-              width={2880}
-              height={1800}
-              sizes="(min-width: 1248px) 700px, (min-width: 1024px) 56vw, 100vw"
-              className="h-auto w-full outline outline-1 -outline-offset-1 outline-warm-600"
-            />
-          </figure>
+      <section id="your-files" className="scroll-mt-4 bg-white text-warm-900">
+        <div className="mx-auto max-w-[90rem] px-5 py-16 sm:px-10 sm:py-24">
+          <h2 className="max-w-[16ch] font-display text-[clamp(2.75rem,5.4vw,5rem)] font-bold leading-[0.9] tracking-[-0.04em]">
+            What happens to your file
+          </h2>
+          <p className="mt-6 max-w-[52ch] text-lg leading-[1.5]">
+            It gets cut into passages of 2,000 characters. Each one repeats the last 200 of the one
+            before, so a sentence on the cut still shows up whole.
+          </p>
 
-          <div className="min-w-0">
-            <h2 className="font-display text-3xl font-semibold leading-tight tracking-[-0.02em] text-warm-900 sm:text-4xl">
-              Then review the same files as cards
-            </h2>
-            <p className="mt-4 max-w-[40ch] font-serif text-lg leading-[1.55] text-warm-700">
-              Cards are written from the documents marked Ready. At the end of a round you can go
-              through only the ones you missed.
+          <div className="mt-12" aria-hidden="true">
+            {PASSAGES.map((start, index) => (
+              <div
+                key={start}
+                className="relative flex h-11 items-center bg-marker-blue sm:h-14"
+                style={{ marginLeft: `${(start / TOTAL) * 100}%`, width: `${(2000 / TOTAL) * 100}%` }}
+              >
+                {index > 0 ? (
+                  <span className="absolute inset-y-0 left-0 bg-marker-yellow" style={{ width: '10%' }} />
+                ) : null}
+                <span className="pl-[14%] text-sm font-bold sm:text-base">{index + 1}</span>
+              </div>
+            ))}
+            <p className="mt-4 text-[15px] text-warm-600">
+              <span className="mark-static" style={{ ['--marker' as string]: 'hsl(var(--marker-yellow))' }}>
+                Yellow
+              </span>{' '}
+              is the part two passages share. Drawn to scale.
             </p>
-            <dl className="mt-6 border-t-2 border-warm-800">
-              {reviewKeys.map((item) => (
-                <div key={item.key} className="flex items-baseline gap-4 border-b border-warm-200 py-2.5">
-                  <dt className="w-16 shrink-0">
-                    <kbd>{item.key}</kbd>
-                  </dt>
-                  <dd className="font-serif text-[17px] text-warm-700">{item.does}</dd>
-                </div>
-              ))}
-            </dl>
-            <Link
-              href="/dashboard"
-              className="mt-8 inline-flex min-h-12 items-center rounded-md bg-primary px-6 text-base font-medium text-primary-foreground transition-colors duration-150 hover:bg-terracotta-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-            >
-              Start with your notes
-            </Link>
           </div>
+
+          <dl className="mt-16 max-w-[64rem] border-t-2 border-warm-900">
+            {facts.map((fact) => (
+              <div key={fact.title} className="grid gap-x-10 gap-y-2 border-b-2 border-warm-900 py-6 md:grid-cols-[18rem_1fr]">
+                <dt className="font-display text-2xl font-bold leading-tight tracking-[-0.02em]">{fact.title}</dt>
+                <dd className="max-w-[56ch] text-[17px] leading-[1.55] text-warm-700">{fact.body}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
       </section>
     </>

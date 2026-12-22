@@ -1,10 +1,11 @@
 'use client';
 
+import { useState, type CSSProperties } from 'react';
 import { motion } from 'framer-motion';
 import { cn } from '@/lib/utils';
 import { easeOut } from '@/lib/motion';
-import { AlertCircle, FileText, RotateCw } from 'lucide-react';
-import { Popover, PopoverClose, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { AlertCircle, RotateCw } from 'lucide-react';
+import { markerColor, type MarkerMap } from '@/lib/markers';
 import { MessageContent } from './message-content';
 import { CopyButton } from './copy-button';
 
@@ -23,138 +24,132 @@ export interface MessageProps {
   error?: string;
 }
 
-/** The Studium mark at avatar size, so replies read as coming from the app. */
-export function AssistantAvatar() {
+/** The server sends the first 320 characters of a passage, so a full-length one was cut. */
+const PREVIEW_CHARS = 320;
+
+/** One file's passage, marked in that file's colour. Long ones open in place. */
+function Passage({
+  name,
+  text,
+  color,
+  onShowDocument,
+}: {
+  name: string;
+  text?: string;
+  color: string;
+  onShowDocument?: () => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const isLong = (text?.length ?? 0) > 150;
+
   return (
-    <span className="relative mt-0.5 flex h-8 w-8 shrink-0 overflow-hidden bg-warm-900" aria-hidden="true">
-      <span className="absolute left-[7px] right-[7px] top-[9px] h-[3px] bg-primary" />
-      <span className="absolute left-[7px] right-[7px] top-[15px] h-[3px] bg-white" />
-      <span className="absolute left-[7px] right-[12px] top-[21px] h-[3px] bg-white/60" />
-    </span>
+    <li style={{ '--marker': color } as CSSProperties}>
+      <button
+        type="button"
+        onClick={onShowDocument}
+        disabled={!onShowDocument}
+        className="mb-1 block max-w-full cursor-pointer text-left text-[14px] font-bold leading-snug text-warm-900 underline decoration-transparent decoration-2 underline-offset-[0.2em] transition-colors hover:decoration-current disabled:cursor-default disabled:no-underline"
+      >
+        {name}
+        <span className="sr-only">, show in Documents</span>
+      </button>
+      {text ? (
+        <blockquote className={cn('font-serif text-[16px] leading-[1.5] text-warm-900', !open && isLong && 'line-clamp-4')}>
+          <span className="mark-static">
+            {text}
+            {text.length >= PREVIEW_CHARS ? '…' : ''}
+          </span>
+        </blockquote>
+      ) : (
+        <p className="text-[14px] text-warm-500">The passage wasn&apos;t saved with this answer.</p>
+      )}
+      {isLong ? (
+        <button
+          type="button"
+          onClick={() => setOpen((value) => !value)}
+          aria-expanded={open}
+          className="mt-1 min-h-8 text-[14px] font-bold text-primary underline decoration-2 underline-offset-[0.2em]"
+        >
+          {open ? 'Show less' : 'Show more'}
+        </button>
+      ) : null}
+    </li>
   );
 }
 
-/** One chip per document the answer drew on, in the order they ranked. Each opens the passages used. */
-function SourceList({
+/** What the answer was read from: beside it on a wide screen, under it otherwise. */
+function Passages({
   sources,
+  markers,
   onShowDocument,
 }: {
   sources: MessageSource[];
+  markers?: MarkerMap;
   onShowDocument?: (documentId: string) => void;
 }) {
-  const groups = new Map<string, { source: MessageSource; passages: string[] }>();
+  const byDocument = new Map<string, MessageSource>();
   for (const source of sources) {
     const key = source.document_id || source.document_name;
     if (!key) continue;
-    const group = groups.get(key) ?? { source, passages: [] };
-    const passage = source.chunk_preview?.trim();
-    if (passage && group.passages.length < 2) group.passages.push(passage);
-    groups.set(key, group);
+    // Keep each file's best-ranked passage, or the first that has its text.
+    const kept = byDocument.get(key);
+    if (!kept || (!kept.chunk_preview && source.chunk_preview)) byDocument.set(key, source);
   }
-  if (groups.size === 0) return null;
+  if (byDocument.size === 0) return null;
 
   return (
-    <div className="mt-1 flex flex-wrap items-center gap-1.5">
-      <span className="text-xs font-medium text-warm-500">From your notes:</span>
-      <ul className="contents">
-        {Array.from(groups.entries()).map(([key, { source, passages }]) => {
-          const name = source.document_name?.trim() || 'Uploaded document';
-          return (
-            <li key={key} className="max-w-[16rem]">
-              <Popover>
-                <PopoverTrigger asChild>
-                  <button
-                    type="button"
-                    className="inline-flex min-h-8 max-w-full cursor-pointer items-center gap-1 rounded-sm border border-warm-300 bg-white px-2 py-1 text-[13px] font-medium text-warm-800 transition-colors hover:border-primary/50 hover:text-warm-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[state=open]:border-primary data-[state=open]:text-warm-900"
-                  >
-                    <FileText className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
-                    <span className="truncate">{name}</span>
-                    <span className="sr-only">, show the passage used</span>
-                  </button>
-                </PopoverTrigger>
-                <PopoverContent>
-                  <p className="flex items-center gap-1.5 text-sm font-semibold text-warm-800">
-                    <FileText className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-                    <span className="min-w-0 break-words">{name}</span>
-                  </p>
-                  {passages.length > 0 ? (
-                    <div className="mt-3 space-y-2">
-                      {passages.map((passage, index) => (
-                        <blockquote
-                          key={index}
-                          className="max-h-40 overflow-y-auto border-l-2 border-primary bg-warm-50 px-3 py-2 font-serif text-[15px] leading-[1.5] text-warm-800"
-                        >
-                          {passage}
-                          {passage.length >= 300 ? '…' : ''}
-                        </blockquote>
-                      ))}
-                    </div>
-                  ) : (
-                    <p className="mt-2 text-[13px] text-warm-500">The passage wasn&apos;t saved with this answer.</p>
-                  )}
-                  {onShowDocument && source.document_id ? (
-                    <PopoverClose asChild>
-                      <button
-                        type="button"
-                        onClick={() => onShowDocument(source.document_id)}
-                        className="mt-3 inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-lg px-2 text-sm font-semibold text-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                      >
-                        Show in Documents
-                      </button>
-                    </PopoverClose>
-                  ) : null}
-                </PopoverContent>
-              </Popover>
-            </li>
-          );
-        })}
+    <aside aria-label="From your files" className="min-w-0">
+      <ul className="space-y-5">
+        {Array.from(byDocument.entries()).map(([key, source]) => (
+          <Passage
+            key={key}
+            name={source.document_name?.trim() || 'Uploaded document'}
+            text={source.chunk_preview?.trim()}
+            color={markerColor(markers?.[source.document_id])}
+            onShowDocument={
+              onShowDocument && source.document_id && markers?.[source.document_id]
+                ? () => onShowDocument(source.document_id)
+                : undefined
+            }
+          />
+        ))}
       </ul>
-    </div>
+    </aside>
   );
 }
 
 interface MessageViewProps extends MessageProps {
   onRetry?: () => void;
   onShowDocument?: (documentId: string) => void;
+  markers?: MarkerMap;
 }
 
-export function Message({ role, content, sources, status, error, onRetry, onShowDocument }: MessageViewProps) {
-  const isUser = role === 'user';
+/** Questions are headings and answers are the text under them, like a page of worked notes. */
+export function Message({ role, content, sources, status, error, onRetry, onShowDocument, markers }: MessageViewProps) {
   const failed = status === 'failed';
 
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={easeOut}
-      className={cn('flex w-full gap-3 py-2', isUser ? 'flex-row-reverse' : 'flex-row')}
-    >
-      {!isUser && <AssistantAvatar />}
-
-      <div
-        className={cn(
-          'group relative flex max-w-[85%] flex-col gap-1 sm:max-w-[80%]',
-          isUser ? 'items-end' : 'items-start'
-        )}
+  if (role === 'user') {
+    return (
+      <motion.div
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={easeOut}
+        className="mt-6 border-t-2 border-warm-900 pt-5 first:mt-0 first:border-t-0 first:pt-0"
       >
-        <span className="sr-only">{isUser ? 'You said:' : 'Study assistant said:'}</span>
-        <div
+        <span className="sr-only">You asked:</span>
+        <p
           className={cn(
-            'relative px-4 py-3 font-serif text-[17px] leading-[1.55]',
-            isUser
-              ? failed
-                ? 'border border-dashed border-primary bg-warm-50 text-warm-900'
-                : 'border border-warm-200 bg-warm-50 text-warm-900'
-              : 'border-t-2 border-warm-900 bg-white text-warm-700'
+            'max-w-[40rem] whitespace-pre-wrap text-pretty break-words font-display text-[1.6rem] font-bold leading-[1.15] tracking-[-0.02em]',
+            failed ? 'text-warm-500' : 'text-warm-900',
+            content.length > 220 && 'text-lg leading-snug tracking-normal'
           )}
         >
-          <MessageContent content={content} variant="default" />
-        </div>
-
+          {content}
+        </p>
         {failed ? (
-          <div className="flex flex-wrap items-center justify-end gap-x-2 gap-y-1 text-xs" role="alert">
-            <span className="inline-flex items-center gap-1 font-semibold text-destructive">
-              <AlertCircle className="h-3.5 w-3.5" aria-hidden="true" />
+          <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm" role="alert">
+            <span className="inline-flex items-center gap-1 font-bold text-destructive">
+              <AlertCircle className="h-4 w-4" aria-hidden="true" />
               Not sent.
             </span>
             <span className="text-warm-600">{error}</span>
@@ -162,7 +157,7 @@ export function Message({ role, content, sources, status, error, onRetry, onShow
               <button
                 type="button"
                 onClick={onRetry}
-                className="inline-flex min-h-8 cursor-pointer items-center gap-1 rounded-md px-2 font-semibold text-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="inline-flex min-h-8 cursor-pointer items-center gap-1 rounded-md px-2 font-bold text-primary hover:bg-primary/5"
               >
                 <RotateCw className="h-3.5 w-3.5" aria-hidden="true" />
                 Try again
@@ -170,17 +165,29 @@ export function Message({ role, content, sources, status, error, onRetry, onShow
             ) : null}
           </div>
         ) : null}
+      </motion.div>
+    );
+  }
 
-        {!isUser && sources && sources.length > 0 ? (
-          <SourceList sources={sources} onShowDocument={onShowDocument} />
-        ) : null}
-
-        {!isUser && (
-          <div className="opacity-100 transition-opacity sm:opacity-0 sm:group-focus-within:opacity-100 sm:group-hover:opacity-100">
-            <CopyButton content={content} />
-          </div>
-        )}
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={easeOut}
+      className="group mt-3 grid gap-x-12 gap-y-5 xl:grid-cols-[minmax(0,1fr)_18rem]"
+    >
+      <div className="min-w-0 max-w-[40rem]">
+        <span className="sr-only">Studium answered:</span>
+        <div className="text-[17px] leading-[1.6] text-warm-800">
+          <MessageContent content={content} variant="default" />
+        </div>
+        <div className="mt-1 opacity-100 transition-opacity sm:opacity-0 sm:group-focus-within:opacity-100 sm:group-hover:opacity-100">
+          <CopyButton content={content} />
+        </div>
       </div>
+      {sources && sources.length > 0 ? (
+        <Passages sources={sources} markers={markers} onShowDocument={onShowDocument} />
+      ) : null}
     </motion.div>
   );
 }

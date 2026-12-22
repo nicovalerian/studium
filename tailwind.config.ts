@@ -9,18 +9,23 @@ const config: Config = {
   ],
   theme: {
     extend: {
-      // Hanken Grotesk sets the interface and every head; Newsreader sets what is read
-      // (answers, notes, cards); Plex Mono sets figures and nothing else.
+      // Familjen Grotesk: headings. Atkinson: interface and answers. STIX: words from your files.
       fontFamily: {
-        sans: ['var(--font-display)', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        sans: ['var(--font-sans)', 'ui-sans-serif', 'system-ui', 'sans-serif'],
         display: ['var(--font-display)', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-        serif: ['var(--font-body)', 'ui-serif', 'Georgia', 'serif'],
-        mono: ['var(--font-mono)', 'ui-monospace', 'monospace'],
+        serif: ['var(--font-source)', 'ui-serif', 'Georgia', 'serif'],
+        mono: ['ui-monospace', 'monospace'],
       },
       colors: {
-        // White in this system is the printed sheet, never pure white.
         white: 'hsl(var(--sheet))',
         sheet: 'hsl(var(--sheet))',
+        marker: {
+          yellow: 'hsl(var(--marker-yellow))',
+          pink: 'hsl(var(--marker-pink))',
+          green: 'hsl(var(--marker-green))',
+          blue: 'hsl(var(--marker-blue))',
+          orange: 'hsl(var(--marker-orange))',
+        },
         background: 'hsl(var(--background))',
         foreground: 'hsl(var(--foreground))',
         card: {
@@ -90,14 +95,13 @@ const config: Config = {
         },
       },
       borderRadius: {
-        sm: '1px',
+        sm: '3px',
         md: 'var(--radius)',
         lg: 'var(--radius)',
         xl: 'var(--radius)',
         '2xl': '0px',
         '3xl': '0px',
       },
-      // One shadow system: a soft offset shadow per elevation step, tinted from warm-900.
       // No shadows: depth is a rule and a paper step. Overlays get a hairline so they stay legible.
       boxShadow: {
         sm: 'none',
@@ -106,7 +110,7 @@ const config: Config = {
         lg: 'none',
         raised: 'none',
         panel: 'none',
-        overlay: '0 0 0 1px hsl(var(--warm-300))',
+        overlay: '0 0 0 2px hsl(var(--warm-900))',
       },
       transitionTimingFunction: {
         DEFAULT: 'var(--ease-out-quint)',

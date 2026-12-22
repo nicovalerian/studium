@@ -76,7 +76,7 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(function Ch
       <button
         type="button"
         onClick={onBlockedAction}
-        className="group mx-auto flex w-full max-w-3xl items-center gap-3 rounded-2xl border border-warm-200 bg-warm-50 px-4 py-3 text-left transition-colors hover:border-warm-300 hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+        className="group flex w-full max-w-[46rem] items-center gap-3 rounded-2xl border border-warm-200 bg-warm-50 px-4 py-3 text-left transition-colors hover:border-warm-300 hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
       >
         <Lock className="h-4 w-4 shrink-0 text-warm-500" aria-hidden="true" />
         <span className="min-w-0 flex-1">
@@ -87,7 +87,7 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(function Ch
           </span>
           <span className="mt-0.5 block text-xs text-warm-500">
             {workspaceState === 'guest'
-              ? 'Guest mode keeps the dashboard visible while the interactive tools stay locked.'
+              ? 'You can look around first. Uploading and asking need an account.'
               : 'Once your email is confirmed, chat unlocks right away.'}
           </span>
         </span>
@@ -100,8 +100,8 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(function Ch
   }
 
   return (
-    <div className="mx-auto max-w-3xl">
-      <div className="flex items-end gap-2 rounded-2xl border border-warm-300 bg-white p-2 shadow-raised transition-[border-color,box-shadow] duration-200 focus-within:border-primary focus-within:ring-4 focus-within:ring-primary/15">
+    <div className="max-w-[46rem]">
+      <div className="flex items-end gap-2 rounded-lg border-2 border-warm-900 bg-white p-1.5 transition-[border-color,box-shadow] duration-200 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary">
         <textarea
           ref={textareaRef}
           value={input}
@@ -111,7 +111,7 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(function Ch
           aria-label="Message the study assistant"
           aria-describedby="chat-input-hint"
           rows={1}
-          className="max-h-[200px] min-h-11 flex-1 resize-none overflow-y-auto bg-transparent px-3 py-2.5 text-[15px] text-warm-800 placeholder:text-warm-400 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
+          className="max-h-[200px] min-h-11 flex-1 resize-none overflow-y-auto bg-transparent px-3 py-2.5 text-[17px] text-warm-900 placeholder:text-warm-400 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
         />
         <button
           type="button"

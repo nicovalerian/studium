@@ -184,12 +184,12 @@ export function FlashcardReview({ flashcards, classId }: FlashcardReviewProps) {
 
   return (
     <div className="flex flex-col items-center py-8">
-      <div className="w-full max-w-2xl">
+      <div className="w-full max-w-3xl">
         <Button
           asChild
           variant="ghost"
           size="sm"
-          className="-ml-3 mb-6 h-9 text-warm-600 hover:text-warm-900"
+          className="-ml-3 mb-6 h-9 text-warm-900 hover:bg-white/60"
         >
           <Link href={`/class/${classId}`}>
             <ArrowLeft aria-hidden="true" />
@@ -197,7 +197,7 @@ export function FlashcardReview({ flashcards, classId }: FlashcardReviewProps) {
           </Link>
         </Button>
 
-        <div className="flex flex-col items-center gap-8">
+        <div className="flex flex-col items-center gap-6">
           <ProgressBar current={currentIndex + 1} done={currentIndex} total={reviewCards.length} />
 
           <div className="w-full overflow-hidden px-1 py-2 sm:overflow-visible">

@@ -79,14 +79,14 @@ export function Logo({
     <div className={cn('inline-flex items-center', sizeStyle.wrapper, className)}>
       <span
         className={cn(
-          'relative isolate flex shrink-0 overflow-hidden bg-warm-900 ring-1',
+          'relative isolate flex shrink-0 overflow-hidden rounded-[4px] bg-warm-900 ',
           sizeStyle.mark,
           themeStyle.ring
         )}
         aria-hidden="true"
       >
-        {/* A ruled sheet: the cited line in magenta, the rest in paper. */}
-        <span className={cn('absolute bg-primary', sizeStyle.dot)} />
+        {/* A ruled sheet: the cited line is highlighted. */}
+        <span className={cn('absolute bg-marker-yellow', sizeStyle.dot)} />
         <span className={cn('absolute bg-white', sizeStyle.lineOne)} />
         <span className={cn('absolute bg-white/60', sizeStyle.lineTwo)} />
       </span>
@@ -94,7 +94,7 @@ export function Logo({
       <span className="flex flex-col">
         <span
           className={cn(
-            'font-display font-semibold leading-none tracking-[-0.02em]',
+            'font-display font-bold leading-none tracking-[-0.02em]',
             sizeStyle.title,
             themeStyle.title
           )}
@@ -104,7 +104,7 @@ export function Logo({
         {showTagline ? (
           <span
             className={cn(
-              'mt-1 font-serif',
+              'mt-1 font-sans',
               sizeStyle.subtitle,
               themeStyle.subtitle
             )}
