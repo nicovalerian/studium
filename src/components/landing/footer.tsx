@@ -16,6 +16,10 @@ export function Footer() {
             Sign in
           </Link>
         </div>
+        <p className="mt-6 max-w-[80ch] text-[13px] leading-[1.5] text-white/70">
+          Credits: typefaces are Familjen Grotesk by Familjen STHLM, Atkinson Hyperlegible by the Braille Institute and
+          STIX Two by the STI Pub Companies. Icons by Lucide.
+        </p>
       </div>
     </footer>
   );

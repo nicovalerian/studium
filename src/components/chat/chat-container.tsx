@@ -94,7 +94,7 @@ export function ChatContainer({
         role="log"
         aria-live="polite"
         aria-label="Conversation with the study assistant"
-        className="flex w-full max-w-[66rem] flex-col"
+        className="flex h-fit w-full max-w-[66rem] flex-col"
       >
         {messages.map((msg, index) => (
           <Message
