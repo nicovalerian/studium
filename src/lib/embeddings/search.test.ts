@@ -42,6 +42,14 @@ describe('searchWithHistory', () => {
     expect(generateEmbedding).toHaveBeenLastCalledWith('Explain the Calvin cycle');
   });
 
+  it('trusts the translated query when the question is in another language than the files', async () => {
+    vi.mocked(chat).mockResolvedValue({ content: 'When was Harvard founded?', rateLimited: false });
+    const english = (id: string, similarity: number) => ({ ...chunk(id, similarity), content: `The history of the college ${id}` });
+    const db = database([english('a', 0.7), english('b', 0.6)], [english('x', 0.6), english('a', 0.5)]);
+    const result = await searchWithHistory(db, 'c', 'Kapan Harvard didirikan?', []);
+    expect(result.chunks.map((c) => c.id)).toEqual(['x', 'a', 'b']);
+  });
+
   it('returns a passage once when its file was uploaded twice', async () => {
     const twice = [chunk('a', 0.8), { ...chunk('a', 0.8), id: 'copy' }, chunk('b', 0.7)];
     const result = await searchWithHistory(database(twice), 'c', 'What is RuBisCO?', []);

@@ -35,7 +35,7 @@ Transform your study materials into an interactive AI-powered workspace. Upload 
 ### 🚀 Document Processing Pipeline
 
 1. **Parse** - Extract text from PDF/DOCX files
-2. **Chunk** - Intelligently split content into 500-character segments
+2. **Chunk** - Split content into 1,000-character passages with a 200-character overlap
 3. **Embed** - Generate 384-dimensional vectors with all-MiniLM-L6-v2
 4. **Index** - Store in Supabase pgvector for fast similarity search
 5. **Retrieve** - Power chat with context-aware responses
@@ -129,6 +129,24 @@ npm run dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000) in your browser.
+
+## 🎯 Accuracy
+
+[`evals/answers.ts`](./evals/answers.ts) asks the app questions with known answers: [SQuAD 2.0](https://rajpurkar.github.io/SQuAD-explorer/) questions, written by people about Wikipedia articles. Each of five classes gets five whole articles as files. Splitting, search, prompt and models are the app's own; only the database is replaced, by the same search in memory. Results from 22 Dec 2026 with `qwen/qwen3.7-flash`, the average of two runs:
+
+| Test                                                         | Before | Now |
+| ------------------------------------------------------------ | ------ | --- |
+| Answers to English questions (100)                           | 85%    | 93% |
+| Answers to Indonesian questions about the English files (50) | 55%    | 88% |
+| Says so when the files don't have the answer (50)            | 97%    | 97% |
+
+In 1,000 questions, the right passage was among the ten the model gets 93.8% of the time, and among the first five, which is what it got before, 87.6%. In 92% of the 100 English questions the answer was right and a source shown under it held the answer.
+
+"Before" sent five passages, and searched an Indonesian question in English only when the first match was weak. The changes were made on one draw of questions and measured on another, though both come from the same 35 articles. An answer counts as right when it has the accepted words, so some right answers in other words count as wrong. The files are encyclopedia text, so real lecture slides may score differently.
+
+```bash
+OPENROUTER_API_KEY=... npx vite-node evals/answers.ts 5 3001
+```
 
 ## 📖 Documentation
 

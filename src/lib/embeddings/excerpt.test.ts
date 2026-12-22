@@ -23,11 +23,11 @@ describe('pickExcerpt', () => {
 });
 
 describe('buildContext', () => {
-  it('fits five passages and reports only the ones it sent', () => {
+  it('fits ten passages and reports only the ones it sent', () => {
     const chunk = (n: number, size: number) =>
       ({ id: `${n}`, document_id: 'd', document_name: 'Doc', content: 'x'.repeat(size), similarity: 1 }) as never;
-    expect(buildContext([1, 2, 3, 4, 5].map((n) => chunk(n, 2000))).used).toHaveLength(5);
-    expect(buildContext([1, 2, 3].map((n) => chunk(n, 5000))).used).toHaveLength(2);
+    expect(buildContext([1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => chunk(n, 1000))).used).toHaveLength(10);
+    expect(buildContext([1, 2, 3].map((n) => chunk(n, 9000))).used).toHaveLength(2);
   });
 });
 
