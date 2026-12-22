@@ -47,7 +47,7 @@ Transform your study materials into an interactive AI-powered workspace. Upload 
 | **Frontend**     | Next.js 14 (App Router), React 18, TypeScript (strict mode) |
 | **Styling**      | Tailwind CSS, Radix UI (shadcn/ui components)               |
 | **Backend**      | Supabase (Auth, Postgres, Storage, SSR)                     |
-| **AI/ML**        | DigitalOcean Gradient AI, HuggingFace Inference API         |
+| **AI/ML**        | OpenRouter, HuggingFace Inference API                       |
 | **Database**     | PostgreSQL with pgvector extension                          |
 | **Testing**      | Vitest (unit), Playwright (E2E), Lighthouse CI              |
 | **Code Quality** | ESLint, Prettier                                            |
@@ -58,7 +58,7 @@ Transform your study materials into an interactive AI-powered workspace. Upload 
 
 - **Node.js** 18+ with npm
 - **Supabase** project ([create one free](https://supabase.com))
-- **DigitalOcean Gradient** API key ([get started](https://www.digitalocean.com/))
+- **OpenRouter** API key ([get started](https://openrouter.ai/settings/keys))
 - **HuggingFace** access token ([create token](https://huggingface.co/settings/tokens))
 
 > **Note:** Google OAuth is optional. The app fully supports email/password authentication with email confirmation.
@@ -92,8 +92,8 @@ NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
 SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
 
-DO_GRADIENT_API_KEY=your-do-gradient-api-key
-DO_GRADIENT_CHAT_MODEL=deepseek-v4.1-flash
+OPENROUTER_API_KEY=your-openrouter-api-key
+OPENROUTER_CHAT_MODEL=openai/gpt-6-luna
 
 HUGGINGFACE_API_KEY=hf_your-token
 HUGGINGFACE_EMBEDDING_MODEL=sentence-transformers/all-MiniLM-L6-v2
@@ -216,7 +216,7 @@ This project is licensed under the MIT License - see the [LICENSE](./LICENSE) fi
 
 - Built with [Next.js](https://nextjs.org/) and [Supabase](https://supabase.com/)
 - UI components from [shadcn/ui](https://ui.shadcn.com/)
-- AI powered by [DigitalOcean Gradient](https://www.digitalocean.com/) and [HuggingFace](https://huggingface.co/)
+- AI powered by [OpenRouter](https://openrouter.ai/) and [HuggingFace](https://huggingface.co/)
 
 ---
 

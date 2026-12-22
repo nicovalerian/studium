@@ -2,9 +2,9 @@ import { config } from 'dotenv';
 
 config({ path: '.env.local', quiet: true });
 
-const DO_BASE_URL = 'https://inference.do-ai.run/v1';
+const OPENROUTER_BASE_URL = 'https://openrouter.ai/api/v1';
 const HF_BASE_URL = 'https://router.huggingface.co/hf-inference/models';
-const DEFAULT_CHAT_MODEL = 'deepseek-v4.1-flash';
+const DEFAULT_CHAT_MODEL = 'openai/gpt-6-luna';
 const DEFAULT_EMBEDDING_MODEL = 'sentence-transformers/all-MiniLM-L6-v2';
 
 function summarizeError(payload, fallback) {
@@ -27,14 +27,14 @@ function printResult(provider, result) {
   console.log(`${result.ok ? 'PASS' : 'FAIL'} ${provider}: ${result.summary}`);
 }
 
-async function checkDigitalOcean() {
-  const apiKey = process.env.DO_GRADIENT_API_KEY;
-  const model = process.env.DO_GRADIENT_CHAT_MODEL || DEFAULT_CHAT_MODEL;
+async function checkOpenRouter() {
+  const apiKey = process.env.OPENROUTER_API_KEY;
+  const model = process.env.OPENROUTER_CHAT_MODEL || DEFAULT_CHAT_MODEL;
 
-  if (!apiKey) return { ok: false, summary: 'DO_GRADIENT_API_KEY is missing.' };
+  if (!apiKey) return { ok: false, summary: 'OPENROUTER_API_KEY is missing.' };
 
   const headers = { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' };
-  const modelsResponse = await fetch(`${DO_BASE_URL}/models`, { headers });
+  const modelsResponse = await fetch(`${OPENROUTER_BASE_URL}/models`, { headers });
   const modelsPayload = await readPayload(modelsResponse);
 
   if (!modelsResponse.ok) {
@@ -55,7 +55,7 @@ async function checkDigitalOcean() {
     };
   }
 
-  const chatResponse = await fetch(`${DO_BASE_URL}/chat/completions`, {
+  const chatResponse = await fetch(`${OPENROUTER_BASE_URL}/chat/completions`, {
     method: 'POST',
     headers,
     body: JSON.stringify({
@@ -128,8 +128,8 @@ async function checkHuggingFace() {
 async function run() {
   console.log('Studium AI provider check (secret values are never printed)');
 
-  const checks = await Promise.allSettled([checkDigitalOcean(), checkHuggingFace()]);
-  const providers = ['DigitalOcean', 'Hugging Face'];
+  const checks = await Promise.allSettled([checkOpenRouter(), checkHuggingFace()]);
+  const providers = ['OpenRouter', 'Hugging Face'];
   let failed = false;
 
   checks.forEach((check, index) => {

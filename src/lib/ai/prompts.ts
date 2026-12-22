@@ -15,6 +15,7 @@ INSTRUCTIONS:
 - If the answer isn't in the context, say so clearly
 - Use clear, educational explanations
 - Format responses with markdown for readability
+- Write math as plain text (for example 0.9 × 2 + 0.1 × 102 = 12), never LaTeX, which the app can't display
 - Include relevant examples when helpful
 - For code topics, include code snippets with syntax highlighting`;
 

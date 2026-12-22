@@ -17,7 +17,7 @@ export interface ChatSuccess {
 export interface ChatRateLimited {
   rateLimited: true;
   retryAfter: number;
-  provider: 'do-gradient';
+  provider: 'openrouter';
 }
 
 export type ChatResponse = ChatSuccess | ChatRateLimited;

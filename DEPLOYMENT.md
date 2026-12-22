@@ -1,6 +1,6 @@
 # Studium deployment guide
 
-This guide covers the current production shape of Studium: Next.js on DigitalOcean App Platform, Supabase for auth/database/storage, DigitalOcean Gradient AI for chat generation, and HuggingFace for embeddings.
+This guide covers the current production shape of Studium: Next.js on DigitalOcean App Platform, Supabase for auth/database/storage, OpenRouter for chat generation, and HuggingFace for embeddings.
 
 ## Pre-deploy checklist
 
@@ -9,7 +9,7 @@ Before wiring up infrastructure, make sure all of these are true locally:
 - `npm run build` succeeds.
 - Your Supabase schema and storage policies are up to date.
 - You know the final public app URL you want to use for `NEXT_PUBLIC_SITE_URL`.
-- You have DigitalOcean Gradient and HuggingFace credentials ready.
+- You have OpenRouter and HuggingFace credentials ready.
 
 ## 1. Supabase
 
@@ -41,18 +41,17 @@ If you want a custom confirmation email, start from [`supabase/templates/confirm
 
 ## 2. AI providers
 
-### DigitalOcean Gradient
+### OpenRouter
 
-Create a serverless inference access key and set:
+Create an API key with a spending limit and set:
 
-- `DO_GRADIENT_API_KEY`
-- `DO_GRADIENT_CHAT_MODEL`
+- `OPENROUTER_API_KEY`
+- `OPENROUTER_CHAT_MODEL`
 
-The default chat model in the codebase is `deepseek-v4.1-flash`.
+The default chat model in the codebase is `openai/gpt-6-luna`, with
+`anthropic/claude-haiku-5.5` as the fallback.
 
-> **Billing:** DigitalOcean Serverless Inference requires a positive prepaid balance. Do not assume
-> promotional account credits satisfy that separate gate; run the provider check before each
-> deployment and plan for inference to stop when the prepaid balance reaches zero.
+> **Billing:** OpenRouter is prepaid. Chat and flashcards stop when the credit runs out.
 
 ### HuggingFace
 
@@ -63,7 +62,7 @@ Create an access token and set:
 
 The current embedding default is `sentence-transformers/all-MiniLM-L6-v2`, and the Supabase schema expects 384-dimensional embeddings.
 
-Run `npm run ai:check` before deploying to verify both credentials, the configured DigitalOcean
+Run `npm run ai:check` before deploying to verify both credentials, the configured OpenRouter
 model, a minimal inference request, and the Hugging Face embedding dimensions. The check never
 prints credential values or embedding vectors.
 
@@ -83,8 +82,8 @@ Set these environment variables in the app:
 | `NEXT_PUBLIC_SUPABASE_URL`      | Yes      | Supabase project URL                                 |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Yes      | Browser auth key                                     |
 | `SUPABASE_SERVICE_ROLE_KEY`     | Yes      | Needed for document embedding writes                 |
-| `DO_GRADIENT_API_KEY`           | Yes      | Chat and flashcard generation                        |
-| `DO_GRADIENT_CHAT_MODEL`        | No       | Defaults to `deepseek-v4.1-flash`                       |
+| `OPENROUTER_API_KEY`           | Yes      | Chat and flashcard generation                        |
+| `OPENROUTER_CHAT_MODEL`        | No       | Defaults to `openai/gpt-6-luna`                       |
 | `HUGGINGFACE_API_KEY`           | Yes      | Embedding generation                                 |
 | `HUGGINGFACE_EMBEDDING_MODEL`   | No       | Defaults to `sentence-transformers/all-MiniLM-L6-v2` |
 
@@ -121,7 +120,7 @@ Run through this quick checklist:
 
 ### Chat or flashcards return "AI service unavailable"
 
-- Confirm `DO_GRADIENT_API_KEY` is set and valid.
+- Confirm `OPENROUTER_API_KEY` is set and valid.
 - Check whether the configured model is available to that account.
 
 ### Users cannot unlock protected actions after sign-up

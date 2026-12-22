@@ -2,54 +2,58 @@ import OpenAI from 'openai';
 import type { ChatCompletionMessageParam } from 'openai/resources/chat/completions';
 import type { ChatMessage } from '../types';
 
-const DO_GRADIENT_BASE_URL = 'https://inference.do-ai.run/v1';
-const DEFAULT_MODEL = 'deepseek-v4.1-flash';
+const OPENROUTER_BASE_URL = 'https://openrouter.ai/api/v1';
+const DEFAULT_MODEL = 'openai/gpt-6-luna';
+/** OpenRouter answers with this one when the main model is down or rate limited. */
+const FALLBACK_MODEL = 'anthropic/claude-haiku-5.5';
 
 /**
- * Thinking counts against max_tokens and can use all of it, leaving the answer empty, so it
- * is turned off for the default model. Other models get no setting, since some reject it.
+ * OpenRouter's own request fields, which the OpenAI types don't know. Thinking counts against
+ * max_tokens and can use all of it, leaving the answer empty, so it is off for the default
+ * models. A model set by hand gets no setting, since some reject it.
  */
-function reasoningOptions(model: string): object {
-  return model === DEFAULT_MODEL ? { reasoning_effort: 'none' } : {};
+function openRouterOptions(model: string): object {
+  if (model !== DEFAULT_MODEL) return { models: [model, FALLBACK_MODEL] };
+  return { models: [model, FALLBACK_MODEL], reasoning: { effort: 'none' } };
 }
 
 let client: OpenAI | null = null;
 
 function getClient(): OpenAI {
   if (!client) {
-    if (!process.env.DO_GRADIENT_API_KEY) {
-      throw new Error('Missing DO_GRADIENT_API_KEY');
+    if (!process.env.OPENROUTER_API_KEY) {
+      throw new Error('Missing OPENROUTER_API_KEY');
     }
 
     client = new OpenAI({
-      apiKey: process.env.DO_GRADIENT_API_KEY,
-      baseURL: DO_GRADIENT_BASE_URL,
+      apiKey: process.env.OPENROUTER_API_KEY,
+      baseURL: OPENROUTER_BASE_URL,
     });
   }
   return client;
 }
 
 function getModel(): string {
-  return process.env.DO_GRADIENT_CHAT_MODEL || DEFAULT_MODEL;
+  return process.env.OPENROUTER_CHAT_MODEL || DEFAULT_MODEL;
 }
 
-interface DOGradientResult {
+interface OpenRouterResult {
   content: string;
   rateLimited: false;
 }
 
-interface DOGradientRateLimited {
+interface OpenRouterRateLimited {
   rateLimited: true;
   retryAfter: number;
 }
 
-type DOGradientResponse = DOGradientResult | DOGradientRateLimited;
+type OpenRouterResponse = OpenRouterResult | OpenRouterRateLimited;
 
-export async function chatWithDOGradient(
+export async function chatWithOpenRouter(
   systemPrompt: string,
   history: ChatMessage[],
   userMessage: string
-): Promise<DOGradientResponse> {
+): Promise<OpenRouterResponse> {
   const openai = getClient();
 
   const messages: ChatCompletionMessageParam[] = [
@@ -61,7 +65,7 @@ export async function chatWithDOGradient(
   try {
     const model = getModel();
     const completion = await openai.chat.completions.create({
-      ...reasoningOptions(model),
+      ...openRouterOptions(model),
       model,
       messages,
       max_tokens: 2048,

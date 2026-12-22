@@ -291,7 +291,7 @@ export function ClassContent({
           const header = Number.parseInt(response.headers.get('Retry-After') ?? '', 10);
           const retryAfter =
             typeof data.retry_after === 'number' ? data.retry_after : Number.isFinite(header) ? header : 60;
-          const provider = typeof data.provider === 'string' ? data.provider : 'do-gradient';
+          const provider = typeof data.provider === 'string' ? data.provider : 'openrouter';
           // The timer under the chat says how long to wait; the message just shows it didn't go.
           setRateLimit({ retryAfter, provider });
           markFailed(content, 'Too many questions in a row.');
