@@ -19,7 +19,7 @@ describe('embedding unicode safety', () => {
   });
 
   it('never splits a surrogate pair at chunk boundaries', () => {
-    const text = `${'a'.repeat(1999)}??${'b'.repeat(50)}`;
+    const text = `${'a'.repeat(999)}??${'b'.repeat(50)}`;
     const chunks = chunkText(text);
 
     expect(chunks.length).toBeGreaterThan(1);

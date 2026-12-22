@@ -7,6 +7,8 @@ export interface ChatRequest {
   context: string;
   history: ChatMessage[];
   message: string;
+  /** Replaces the study-assistant prompt, for jobs that aren't a chat about the files. */
+  system?: string;
 }
 
 export interface ChatSuccess {

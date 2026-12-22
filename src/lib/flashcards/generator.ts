@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { chat } from '@/lib/ai/service';
-import { buildFlashcardPrompt } from './prompts';
+import { FLASHCARD_SYSTEM_PROMPT, buildFlashcardPrompt } from './prompts';
 
 const FlashcardSchema = z.object({
   front: z.string().min(1).max(200),
@@ -34,6 +34,7 @@ export async function generateFlashcards(
   try {
     response = await chat({
       context: '',
+      system: FLASHCARD_SYSTEM_PROMPT,
       history: [],
       message: prompt,
     });
@@ -57,6 +58,7 @@ export async function generateFlashcards(
     try {
       retryResponse = await chat({
         context: '',
+      system: FLASHCARD_SYSTEM_PROMPT,
         history: [],
         message: retryPrompt,
       });

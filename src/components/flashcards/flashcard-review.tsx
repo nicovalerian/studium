@@ -200,7 +200,7 @@ export function FlashcardReview({ flashcards, classId }: FlashcardReviewProps) {
         <div className="flex flex-col items-center gap-6">
           <ProgressBar current={currentIndex + 1} done={currentIndex} total={reviewCards.length} />
 
-          <div className="w-full overflow-hidden px-1 py-2 sm:overflow-visible">
+          <div className="w-full overflow-hidden px-1 py-2 sm:overflow-visible sm:px-0">
             <AnimatePresence mode="wait" initial={false} custom={direction}>
               <motion.div
                 key={currentCard.id}

@@ -2,6 +2,8 @@ import { createClient as createServiceClient } from '@supabase/supabase-js';
 import { chunkText } from './chunker';
 import { generateEmbedding } from './huggingface';
 
+/** Passages embedded at once, so a long file doesn't wait on a hundred calls in a row. */
+const EMBEDDING_CONCURRENCY = 6;
 const STUCK_THRESHOLD_MS = 20 * 60 * 1000;
 
 async function withRetry<T>(
@@ -145,19 +147,16 @@ export async function generateDocumentEmbeddings(
       throw new Error('No chunks generated from document content');
     }
 
-    for (let index = 0; index < chunks.length; index++) {
-      const chunk = chunks[index];
-      console.log(`Generating embedding for chunk ${index + 1}/${chunks.length}`);
-      const embedding = await withRetry(() => generateEmbedding(chunk), 3, 1000);
-      await serviceSupabase
-        .from('document_chunks')
-        .insert({
+    for (let start = 0; start < chunks.length; start += EMBEDDING_CONCURRENCY) {
+      const rows = await Promise.all(
+        chunks.slice(start, start + EMBEDDING_CONCURRENCY).map(async (chunk, offset) => ({
           document_id: documentId,
           content: chunk,
-          embedding: embedding,
-          chunk_index: index,
-        })
-        .throwOnError();
+          embedding: await withRetry(() => generateEmbedding(chunk), 3, 1000),
+          chunk_index: start + offset,
+        }))
+      );
+      await serviceSupabase.from('document_chunks').insert(rows).throwOnError();
     }
 
     await serviceSupabase

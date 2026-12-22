@@ -1,37 +1,11 @@
 ﻿import { createClient } from '@/lib/supabase/server';
 import { NextResponse } from 'next/server';
 import { chat } from '@/lib/ai/service';
-import { searchSimilarChunks, buildContext } from '@/lib/embeddings/search';
+import { addOpenings, buildContext, searchSimilarChunks } from '@/lib/embeddings/search';
+import { splitCitedSources } from '@/lib/ai/cited';
+import { pickExcerpt } from '@/lib/embeddings/excerpt';
 import type { ChatMessage } from '@/lib/ai/types';
 import { EMAIL_VERIFICATION_REQUIRED_ERROR_CODE } from '@/lib/auth/access';
-
-/** Enough of each passage to recognise it beside the answer. */
-const SOURCE_PREVIEW_CHARS = 320;
-
-const MAX_FALLBACK_CONTEXT_LENGTH = 4000;
-
-function buildFallbackContextFromDocuments(
-  docs: Array<{ display_name: string | null; filename: string; content: string }>
-): string {
-  let context = '';
-
-  for (const doc of docs) {
-    const sourceName = doc.display_name || doc.filename;
-    const block = `[Source: ${sourceName}]\n${doc.content.trim()}\n\n`;
-
-    if (context.length + block.length > MAX_FALLBACK_CONTEXT_LENGTH) {
-      const remaining = MAX_FALLBACK_CONTEXT_LENGTH - context.length;
-      if (remaining > 0) {
-        context += block.slice(0, remaining);
-      }
-      break;
-    }
-
-    context += block;
-  }
-
-  return context.trim();
-}
 
 export async function POST(request: Request) {
   const supabase = await createClient();
@@ -119,30 +93,30 @@ export async function POST(request: Request) {
       content: m.content,
     }));
 
-    const chunks = await searchSimilarChunks(supabase, class_id, message);
-    let context = buildContext(chunks);
-
-    if (!context) {
-      const { data: fallbackDocs, error: fallbackError } = await supabase
+    const [chunks, { data: documents, error: documentsError }] = await Promise.all([
+      searchSimilarChunks(supabase, class_id, message),
+      supabase
         .from('documents')
-        .select('display_name, filename, content')
+        .select('id, display_name, filename, content')
         .eq('class_id', class_id)
         .eq('user_id', user.id)
         .eq('embedding_status', 'completed')
         .order('created_at', { ascending: false })
-        .limit(2);
+        .limit(20),
+    ]);
 
-      if (fallbackError) {
-        console.error('Fallback document fetch error:', {
-          requestId,
-          classId: class_id,
-          userId: user.id,
-          error: fallbackError,
-        });
-      } else if (fallbackDocs && fallbackDocs.length > 0) {
-        context = buildFallbackContextFromDocuments(fallbackDocs);
-      }
+    if (documentsError) {
+      console.error('Document fetch error:', {
+        requestId,
+        classId: class_id,
+        userId: user.id,
+        error: documentsError,
+      });
     }
+
+    const { context: passages, used } = buildContext(addOpenings(chunks, documents ?? []));
+    const names = (documents ?? []).map((doc) => doc.display_name || doc.filename);
+    const context = passages && `[Files in this class: ${names.join('; ')}]\n\n${passages}`;
 
     let aiResponse;
     try {
@@ -171,6 +145,11 @@ export async function POST(request: Request) {
       );
     }
 
+    const { content: answer, cited } = splitCitedSources(aiResponse.content);
+    if (!answer) {
+      return NextResponse.json({ error: 'The assistant sent an empty answer.' }, { status: 503 });
+    }
+
     // The question is saved only once there is an answer to save with it, so a failed or
     // rate-limited send leaves nothing behind and "Try again" does not store it twice.
     const { error: userMessageError } = await supabase
@@ -187,10 +166,12 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Failed to save user message.' }, { status: 500 });
     }
 
-    const sources = chunks.map((c) => ({
+    // Only the passages the answer relied on, so an off-topic question shows none.
+    const quoted = cited ? used.filter((_, index) => cited.includes(index + 1)) : used;
+    const sources = quoted.map((c) => ({
       document_id: c.document_id,
       document_name: c.document_name,
-      chunk_preview: c.content.substring(0, SOURCE_PREVIEW_CHARS),
+      chunk_preview: pickExcerpt(c.content, message, answer),
     }));
 
     const saveAssistant = (withSources: boolean) =>
@@ -200,7 +181,7 @@ export async function POST(request: Request) {
           class_id,
           user_id: user.id,
           role: 'assistant',
-          content: aiResponse.content,
+          content: answer,
           ...(withSources ? { sources } : {}),
         })
         .select('id')
@@ -224,7 +205,7 @@ export async function POST(request: Request) {
 
     return NextResponse.json({
       message_id: assistantMsg?.id,
-      content: aiResponse.content,
+      content: answer,
       sources,
     });
   } catch (error) {

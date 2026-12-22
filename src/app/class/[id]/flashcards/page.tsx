@@ -38,7 +38,7 @@ export default async function FlashcardsPage({ params }: FlashcardsPageProps) {
     <DesktopOnlyGate>
       <div className="min-h-screen bg-marker-pink">
         <header className="border-b-2 border-warm-900 bg-white">
-          <div className="container mx-auto flex min-h-16 items-center justify-between gap-4 px-4 py-3">
+          <div className="flex h-16 items-center justify-between gap-4 px-4 lg:px-5">
             <div className="flex min-w-0 items-center gap-3 sm:gap-4">
               <Link
                 href={`/class/${id}`}

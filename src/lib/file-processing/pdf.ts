@@ -4,7 +4,9 @@ const MAX_CONTENT_LENGTH = 90000;
 const MIN_TEXT_LENGTH = 50;
 
 export async function extractTextFromPdf(buffer: ArrayBuffer): Promise<string> {
-  const result = await extractPdfText(buffer);
+  const result = await extractPdfText(buffer).catch(() => {
+    throw new Error('Could not open this PDF. It may be damaged or password-protected.');
+  });
   const text = Array.isArray(result.text) ? result.text.join('\n') : result.text;
 
   if (text.trim().length < MIN_TEXT_LENGTH) {

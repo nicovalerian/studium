@@ -1,8 +1,8 @@
 import { TryCards } from '@/components/landing/try-cards';
 
-/** How the text is cut. Drawn to scale: 2,000 characters a passage, 200 shared with the next. */
-const PASSAGES = [0, 1800, 3600, 5400];
-const TOTAL = 7400;
+/** How the text is cut. Drawn to scale: 1,000 characters a passage, 200 shared with the next. */
+const PASSAGES = [0, 800, 1600, 2400];
+const TOTAL = 3400;
 
 const facts = [
   {
@@ -11,7 +11,7 @@ const facts = [
   },
   {
     title: 'How it finds the line',
-    body: 'Your question is compared with every passage in the class. The closest five go to the assistant, and those are the ones you see beside the answer.',
+    body: 'Your question is compared with every passage in the class. The closest five go to the assistant. Beside the answer you see the best match from each file.',
   },
   {
     title: 'When you delete a file',
@@ -43,7 +43,7 @@ export function Features() {
             What happens to your file
           </h2>
           <p className="mt-6 max-w-[52ch] text-lg leading-[1.5]">
-            It gets cut into passages of 2,000 characters. Each one repeats the last 200 of the one
+            It gets cut into passages of 1,000 characters. Each one repeats the last 200 of the one
             before, so a sentence on the cut still shows up whole.
           </p>
 
@@ -52,12 +52,12 @@ export function Features() {
               <div
                 key={start}
                 className="relative flex h-11 items-center bg-marker-blue sm:h-14"
-                style={{ marginLeft: `${(start / TOTAL) * 100}%`, width: `${(2000 / TOTAL) * 100}%` }}
+                style={{ marginLeft: `${(start / TOTAL) * 100}%`, width: `${(1000 / TOTAL) * 100}%` }}
               >
                 {index > 0 ? (
-                  <span className="absolute inset-y-0 left-0 bg-marker-yellow" style={{ width: '10%' }} />
+                  <span className="absolute inset-y-0 left-0 bg-marker-yellow" style={{ width: '20%' }} />
                 ) : null}
-                <span className="pl-[14%] text-sm font-bold sm:text-base">{index + 1}</span>
+                <span className="pl-[24%] text-sm font-bold sm:text-base">{index + 1}</span>
               </div>
             ))}
             <p className="mt-4 text-[15px] text-warm-600">

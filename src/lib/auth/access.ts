@@ -32,5 +32,6 @@ export function getSafeNextPath(nextPath: string | null | undefined, fallback = 
     return fallback;
   }
 
-  return nextPath.startsWith('//') ? fallback : nextPath;
+  // Browsers read a backslash as a slash, so "/\\host" would leave the site.
+  return nextPath.startsWith('//') || nextPath.includes('\\') ? fallback : nextPath;
 }

@@ -95,7 +95,7 @@ export function FileUpload({
         } else {
           toast({
             title: 'Document uploaded',
-            description: 'Processing will begin shortly.',
+            description: 'You can ask about it now.',
           });
         }
 

@@ -163,7 +163,7 @@ export function DocumentList({
           <p className="text-sm text-warm-500">Documents are view-only right now.</p>
         ) : (
           <>
-            <label className="flex min-h-9 cursor-pointer items-center gap-2.5 pl-3 text-sm text-warm-600">
+            <label className="flex min-h-9 cursor-pointer items-center gap-3 pl-2 text-sm text-warm-600">
               <Checkbox
                 checked={selectedIds.size === documents.length && documents.length > 0}
                 onCheckedChange={toggleSelectAll}

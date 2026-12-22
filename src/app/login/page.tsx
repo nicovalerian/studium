@@ -46,7 +46,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
           href="/"
           className="w-fit focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
-          <Logo size="md" showTagline tagline="Study from source" />
+          <Logo size="md" />
         </Link>
 
         <div className="my-auto max-w-lg py-16">
@@ -76,7 +76,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
 
         <div className="w-full max-w-md">
           <div className="mb-8 lg:hidden">
-            <Logo size="md" showTagline tagline="Study from source" />
+            <Logo size="md" />
           </div>
           <h2 className="font-display text-4xl font-bold tracking-[-0.035em] text-warm-900">
             {initialMode === 'signup' ? 'Create your workspace' : 'Continue studying'}

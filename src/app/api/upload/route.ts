@@ -66,7 +66,8 @@ export async function POST(request: Request) {
   }
 
   const documentId = crypto.randomUUID();
-  const filePath = `${user.id}/${documentId}/${file.name}`;
+  // Storage keys reject accents, brackets, # and non-Latin letters; the real name is in the row.
+  const filePath = `${user.id}/${documentId}/file.${fileType}`;
 
   const { error: storageError } = await supabase.storage.from('documents').upload(filePath, file);
 

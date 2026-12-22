@@ -24,9 +24,6 @@ export interface MessageProps {
   error?: string;
 }
 
-/** The server sends the first 320 characters of a passage, so a full-length one was cut. */
-const PREVIEW_CHARS = 320;
-
 /** One file's passage, marked in that file's colour. Long ones open in place. */
 function Passage({
   name,
@@ -57,7 +54,6 @@ function Passage({
         <blockquote className={cn('font-serif text-[16px] leading-[1.5] text-warm-900', !open && isLong && 'line-clamp-4')}>
           <span className="mark-static">
             {text}
-            {text.length >= PREVIEW_CHARS ? '…' : ''}
           </span>
         </blockquote>
       ) : (

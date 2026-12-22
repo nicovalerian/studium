@@ -442,7 +442,7 @@ export function ClassContent({
     <DesktopOnlyGate>
       <>
         <div className="relative flex h-svh min-h-[560px] overflow-hidden flex-col bg-white">
-          <header className="relative z-20 flex h-16 shrink-0 items-center justify-between border-b-2 border-warm-900 bg-marker-yellow px-4 sm:px-6">
+          <header className="relative z-20 flex h-16 shrink-0 items-center justify-between border-b-2 border-warm-900 bg-marker-yellow px-4 lg:px-5">
             <div className="flex items-center gap-3">
               <Link
                 href="/"
@@ -533,7 +533,7 @@ export function ClassContent({
               <div
                 role="tablist"
                 aria-label="Workspace panels"
-                className="hidden grid-cols-2 border-b-2 border-warm-900 lg:grid"
+                className="hidden h-12 shrink-0 grid-cols-2 border-b-2 border-warm-900 lg:grid"
               >
                 <AnimatedBackground
                   value={activeTab}
@@ -550,7 +550,7 @@ export function ClassContent({
                       id={`workspace-tab-${tab.id}`}
                       aria-controls="workspace-panel"
                       type="button"
-                      className="flex min-h-11 cursor-pointer items-center justify-center gap-2 px-4 text-[15px] font-bold text-warm-700 transition-colors duration-200 hover:text-warm-900 focus-visible:outline-offset-[-4px] data-[state=active]:text-white"
+                      className="flex h-full cursor-pointer items-center justify-center gap-2 px-4 text-[15px] font-bold text-warm-700 transition-colors duration-200 hover:text-warm-900 focus-visible:outline-offset-[-4px] data-[state=active]:text-white"
                     >
                       {tab.label}
                       {tab.id === 'flashcards' && flashcards.length > 0 ? (
@@ -605,7 +605,7 @@ export function ClassContent({
               }`}
               tabIndex={-1}
             >
-              <div className="flex min-h-12 shrink-0 items-center justify-between gap-4 border-b-2 border-warm-900 bg-white px-5 sm:px-10">
+              <div className="flex h-12 shrink-0 items-center justify-between gap-4 border-b-2 border-warm-900 bg-white px-5 sm:px-10">
                 <div className="flex items-center gap-2.5">
                   <div className="flex min-w-0 flex-wrap items-baseline gap-x-3">
                     <h1 className="line-clamp-1 text-lg">

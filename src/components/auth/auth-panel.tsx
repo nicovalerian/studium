@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
 import { Loader2, MailCheck } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { Button } from '@/components/ui/button';
@@ -39,8 +38,15 @@ function getFriendlyAuthError(message: string) {
   return message;
 }
 
+/**
+ * A full page load, not router.replace() plus refresh(): those send two requests that race, and a
+ * new account could be left on the guest dashboard while its first class was being created.
+ */
+function openWorkspace(path: string) {
+  window.location.assign(path);
+}
+
 export function AuthPanel({ nextPath, initialMode, initialError }: AuthPanelProps) {
-  const router = useRouter();
   const { toast } = useToast();
   const [mode, setMode] = useState<AuthMode>(initialMode);
   const [email, setEmail] = useState('');
@@ -128,8 +134,7 @@ export function AuthPanel({ nextPath, initialMode, initialError }: AuthPanelProp
           throw error;
         }
 
-        router.replace(nextPath);
-        router.refresh();
+        openWorkspace(nextPath);
         return;
       }
 
@@ -164,8 +169,7 @@ export function AuthPanel({ nextPath, initialMode, initialError }: AuthPanelProp
         return;
       }
 
-      router.replace(nextPath);
-      router.refresh();
+      openWorkspace(nextPath);
     } catch (error) {
       setErrorMessage(
         error instanceof Error ? getFriendlyAuthError(error.message) : 'Authentication failed.'

@@ -1,118 +1,27 @@
 import { cn } from '@/lib/utils';
 
-type LogoSize = 'sm' | 'md' | 'lg';
-type LogoTheme = 'default' | 'inverse';
-
 interface LogoProps {
-  size?: LogoSize;
-  theme?: LogoTheme;
+  size?: 'sm' | 'md';
   className?: string;
-  showTagline?: boolean;
-  tagline?: string;
 }
 
-const sizeStyles = {
-  sm: {
-    wrapper: 'gap-2.5',
-    mark: 'h-10 w-10',
-    dot: 'left-2.5 right-2.5 top-[11px] h-1',
-    lineOne: 'left-2.5 right-2.5 top-[18px] h-1',
-    lineTwo: 'left-2.5 right-4 top-[25px] h-1',
-    title: 'text-lg',
-    subtitle: 'text-[11px]',
-  },
-  md: {
-    wrapper: 'gap-3',
-    mark: 'h-12 w-12',
-    dot: 'left-3 right-3 top-[13px] h-[5px]',
-    lineOne: 'left-3 right-3 top-[22px] h-[5px]',
-    lineTwo: 'left-3 right-5 top-[31px] h-[5px]',
-    title: 'text-xl',
-    subtitle: 'text-[11px]',
-  },
-  lg: {
-    wrapper: 'gap-4',
-    mark: 'h-14 w-14',
-    dot: 'left-3.5 right-3.5 top-[15px] h-1.5',
-    lineOne: 'left-3.5 right-3.5 top-[25px] h-1.5',
-    lineTwo: 'left-3.5 right-6 top-[35px] h-1.5',
-    title: 'text-2xl',
-    subtitle: 'text-xs',
-  },
-} satisfies Record<
-  LogoSize,
-  {
-    wrapper: string;
-    mark: string;
-    dot: string;
-    lineOne: string;
-    lineTwo: string;
-    title: string;
-    subtitle: string;
-  }
->;
+const SIZES = {
+  sm: { mark: 'h-7 w-7', name: 'text-[25px]', gap: 'gap-2' },
+  md: { mark: 'h-9 w-9', name: 'text-[33px]', gap: 'gap-2.5' },
+};
 
-const themeStyles = {
-  default: {
-    title: 'text-warm-900',
-    subtitle: 'text-warm-500',
-    ring: 'ring-warm-900/5',
-  },
-  inverse: {
-    title: 'text-white',
-    subtitle: 'text-white/75',
-    ring: 'ring-white/10',
-  },
-} satisfies Record<LogoTheme, { title: string; subtitle: string; ring: string }>;
-
-export function Logo({
-  size = 'md',
-  theme = 'default',
-  className,
-  showTagline = false,
-  tagline = 'Study from source',
-}: LogoProps) {
-  const sizeStyle = sizeStyles[size];
-  const themeStyle = themeStyles[theme];
-
+/** A ruled sheet with the cited line highlighted. The name's capital is about as tall as the mark's lines. */
+export function Logo({ size = 'sm', className }: LogoProps) {
+  const { mark, name, gap } = SIZES[size];
   return (
-    <div className={cn('inline-flex items-center', sizeStyle.wrapper, className)}>
-      <span
-        className={cn(
-          'relative isolate flex shrink-0 overflow-hidden rounded-[4px] bg-warm-900 ',
-          sizeStyle.mark,
-          themeStyle.ring
-        )}
-        aria-hidden="true"
-      >
-        {/* A ruled sheet: the cited line is highlighted. */}
-        <span className={cn('absolute bg-marker-yellow', sizeStyle.dot)} />
-        <span className={cn('absolute bg-white', sizeStyle.lineOne)} />
-        <span className={cn('absolute bg-white/60', sizeStyle.lineTwo)} />
-      </span>
-
-      <span className="flex flex-col">
-        <span
-          className={cn(
-            'font-display font-bold leading-none tracking-[-0.02em]',
-            sizeStyle.title,
-            themeStyle.title
-          )}
-        >
-          Studium
-        </span>
-        {showTagline ? (
-          <span
-            className={cn(
-              'mt-1 font-sans',
-              sizeStyle.subtitle,
-              themeStyle.subtitle
-            )}
-          >
-            {tagline}
-          </span>
-        ) : null}
-      </span>
-    </div>
+    <span className={cn('inline-flex items-center text-warm-900', gap, className)}>
+      <svg viewBox="0 0 28 28" className={cn('shrink-0', mark)} aria-hidden="true">
+        <rect width="28" height="28" rx="3" fill="currentColor" />
+        <rect x="6" y="7" width="16" height="3.5" fill="hsl(var(--marker-yellow))" />
+        <rect x="6" y="12.5" width="16" height="3.5" fill="#fff" />
+        <rect x="6" y="18" width="11" height="3.5" fill="#fff" fillOpacity="0.6" />
+      </svg>
+      <span className={cn('font-display font-bold leading-none tracking-[-0.035em]', name)}>Studium</span>
+    </span>
   );
 }

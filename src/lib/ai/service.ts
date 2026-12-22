@@ -32,7 +32,7 @@ export async function chat(request: ChatRequest): Promise<ChatResponse> {
     return { content: await generateMockChatResponse(message), rateLimited: false };
   }
 
-  const systemPrompt = buildSystemPrompt(context);
+  const systemPrompt = request.system ?? buildSystemPrompt(context);
 
   if (!isProviderAvailable()) {
     return {

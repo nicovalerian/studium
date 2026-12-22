@@ -3,7 +3,7 @@ import { NextResponse } from 'next/server';
 import { generateFlashcards } from '@/lib/flashcards/generator';
 import { EMAIL_VERIFICATION_REQUIRED_ERROR_CODE } from '@/lib/auth/access';
 
-const MAX_CONTENT_LENGTH = 8000;
+const MAX_CONTENT_LENGTH = 24000;
 const MIN_CONTENT_LENGTH = 200;
 
 export async function POST(request: Request) {
@@ -139,16 +139,17 @@ export async function POST(request: Request) {
   let combinedContent = '';
   const sourceDocuments: string[] = [];
 
-  for (const doc of documents) {
-    if (combinedContent.length >= MAX_CONTENT_LENGTH) break;
-
+  // Shortest first: each document gets an equal share, and what a short one leaves goes to the rest.
+  const byLength = [...documents].sort((a, b) => a.content.length - b.content.length);
+  byLength.forEach((doc, index) => {
     const docName = doc.display_name || doc.filename;
+    const share = Math.floor(
+      (MAX_CONTENT_LENGTH - combinedContent.length) / (byLength.length - index)
+    );
+    if (share <= 0) return;
     sourceDocuments.push(docName);
-
-    const remaining = MAX_CONTENT_LENGTH - combinedContent.length;
-    const contentToAdd = doc.content.slice(0, remaining);
-    combinedContent += contentToAdd + '\n\n';
-  }
+    combinedContent += `[Document: ${docName}]\n${doc.content.slice(0, share)}\n\n`;
+  });
 
   combinedContent = combinedContent.trim();
 

@@ -1,6 +1,7 @@
 import { sanitizeUnpairedSurrogates } from './unicode';
 
-const CHUNK_SIZE = 2000;
+/** The embedding model reads about 256 tokens; text past that could never be found by a search. */
+const CHUNK_SIZE = 1000;
 const CHUNK_OVERLAP = 200;
 
 function isHighSurrogate(codeUnit: number): boolean {
