@@ -1,5 +1,11 @@
 -- Storage Policies for 'documents' bucket
--- Run this AFTER creating the bucket in Supabase Dashboard
+
+INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+VALUES ('documents', 'documents', false, 10485760, ARRAY[
+  'application/pdf',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+])
+ON CONFLICT (id) DO NOTHING;
 
 CREATE POLICY "Users can upload to own folder"
 ON storage.objects FOR INSERT

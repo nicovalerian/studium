@@ -1,9 +1,19 @@
 import { createClient } from '@/lib/supabase/server';
 import { NextResponse } from 'next/server';
-import { extractText, getFileType, ALLOWED_MIME_TYPES, MAX_FILE_SIZE } from '@/lib/file-processing';
+import { extractText } from '@/lib/file-processing';
+import { getFileType, storagePath, MAX_FILE_SIZE } from '@/lib/file-processing/limits';
 import { generateDocumentEmbeddings } from '@/lib/embeddings/generate';
 import { EMAIL_VERIFICATION_REQUIRED_ERROR_CODE } from '@/lib/auth/access';
 
+/** Reading and embedding a long file takes a while. */
+export const maxDuration = 300;
+
+const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+
+/**
+ * The browser has already put the file in storage (hosts cap the size of a request body), so
+ * this only gets its id and name.
+ */
 export async function POST(request: Request) {
   const supabase = await createClient();
   const {
@@ -21,43 +31,52 @@ export async function POST(request: Request) {
     );
   }
 
-  const formData = await request.formData();
-  const file = formData.get('file') as File | null;
-  const classId = formData.get('class_id') as string | null;
+  const body = await request.json().catch(() => null);
+  const documentId = body?.document_id;
+  const classId = body?.class_id;
+  const filename = body?.filename;
+  const mimeType = body?.type;
 
-  if (!file) {
+  if (typeof documentId !== 'string' || !UUID.test(documentId)) {
     return NextResponse.json({ error: 'No file provided' }, { status: 400 });
   }
 
-  if (!classId) {
+  if (typeof classId !== 'string' || !classId) {
     return NextResponse.json({ error: 'No class_id provided' }, { status: 400 });
   }
 
-  if (!ALLOWED_MIME_TYPES.includes(file.type)) {
+  const fileType = typeof mimeType === 'string' ? getFileType(mimeType) : null;
+  if (!fileType || typeof filename !== 'string' || !filename) {
     return NextResponse.json(
       { error: 'Invalid file type. Only PDF and DOCX files are allowed.' },
       { status: 400 }
     );
   }
 
-  if (file.size > MAX_FILE_SIZE) {
-    return NextResponse.json({ error: 'File too large. Maximum size is 10MB.' }, { status: 400 });
+  // The path is built here from the session, so nobody can point it at another user's file.
+  const filePath = storagePath(user.id, documentId, fileType);
+  const bucket = supabase.storage.from('documents');
+  const { data: file, error: downloadError } = await bucket.download(filePath);
+
+  if (downloadError || !file) {
+    console.error('Storage download error:', downloadError);
+    return NextResponse.json({ error: 'Failed to upload file' }, { status: 500 });
   }
 
-  const fileType = getFileType(file.type);
-  if (!fileType) {
-    return NextResponse.json({ error: 'Unsupported file type' }, { status: 400 });
+  if (file.size > MAX_FILE_SIZE) {
+    await bucket.remove([filePath]);
+    return NextResponse.json({ error: 'File too large. Maximum size is 10MB.' }, { status: 400 });
   }
 
   let extractedText: string;
   let wasTruncated = false;
 
   try {
-    const buffer = await file.arrayBuffer();
-    const result = await extractText(buffer, fileType);
+    const result = await extractText(await file.arrayBuffer(), fileType);
     extractedText = result.text;
     wasTruncated = result.wasTruncated;
   } catch (error) {
+    await bucket.remove([filePath]);
     const message =
       error instanceof Error
         ? error.message
@@ -65,22 +84,11 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: message }, { status: 400 });
   }
 
-  const documentId = crypto.randomUUID();
-  // Storage keys reject accents, brackets, # and non-Latin letters; the real name is in the row.
-  const filePath = `${user.id}/${documentId}/file.${fileType}`;
-
-  const { error: storageError } = await supabase.storage.from('documents').upload(filePath, file);
-
-  if (storageError) {
-    console.error('Storage upload error:', storageError);
-    return NextResponse.json({ error: 'Failed to upload file' }, { status: 500 });
-  }
-
   const { error: insertError } = await supabase.from('documents').insert({
     id: documentId,
     class_id: classId,
     user_id: user.id,
-    filename: file.name,
+    filename: filename.slice(0, 255),
     file_path: filePath,
     file_size: file.size,
     content: extractedText,
@@ -89,7 +97,7 @@ export async function POST(request: Request) {
 
   if (insertError) {
     console.error('Document insert error:', insertError);
-    await supabase.storage.from('documents').remove([filePath]);
+    await bucket.remove([filePath]);
     return NextResponse.json({ error: 'Failed to save document' }, { status: 500 });
   }
   try {

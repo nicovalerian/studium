@@ -3,9 +3,8 @@ import { config } from 'dotenv';
 config({ path: '.env.local', quiet: true });
 
 const OPENROUTER_BASE_URL = 'https://openrouter.ai/api/v1';
-const HF_BASE_URL = 'https://router.huggingface.co/hf-inference/models';
 const DEFAULT_CHAT_MODEL = 'qwen/qwen3.7-flash';
-const DEFAULT_EMBEDDING_MODEL = 'sentence-transformers/all-MiniLM-L6-v2';
+const DEFAULT_EMBEDDING_MODEL = 'sentence-transformers/all-minilm-l6-v2';
 
 function summarizeError(payload, fallback) {
   const candidate = payload?.error?.message ?? payload?.message ?? payload?.error ?? fallback;
@@ -82,27 +81,16 @@ async function checkOpenRouter() {
   };
 }
 
-async function checkHuggingFace() {
-  const apiKey = process.env.HUGGINGFACE_API_KEY;
-  const model = process.env.HUGGINGFACE_EMBEDDING_MODEL || DEFAULT_EMBEDDING_MODEL;
+async function checkEmbeddings() {
+  const apiKey = process.env.OPENROUTER_API_KEY;
+  const model = process.env.OPENROUTER_EMBEDDING_MODEL || DEFAULT_EMBEDDING_MODEL;
 
-  if (!apiKey) return { ok: false, summary: 'HUGGINGFACE_API_KEY is missing.' };
+  if (!apiKey) return { ok: false, summary: 'OPENROUTER_API_KEY is missing.' };
 
-  const identityResponse = await fetch('https://huggingface.co/api/whoami-v2', {
-    headers: { Authorization: `Bearer ${apiKey}` },
-  });
-
-  if (!identityResponse.ok) {
-    return {
-      ok: false,
-      summary: `token identity check returned HTTP ${identityResponse.status}; replace HUGGINGFACE_API_KEY.`,
-    };
-  }
-
-  const response = await fetch(`${HF_BASE_URL}/${model}/pipeline/feature-extraction`, {
+  const response = await fetch(`${OPENROUTER_BASE_URL}/embeddings`, {
     method: 'POST',
     headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ inputs: 'Studium provider health check.' }),
+    body: JSON.stringify({ model, input: 'Studium provider health check.' }),
   });
   const payload = await readPayload(response);
 
@@ -113,23 +101,18 @@ async function checkHuggingFace() {
     };
   }
 
-  const vector = Array.isArray(payload?.[0]) ? payload[0] : payload;
-  const dimensions = Array.isArray(vector) ? vector.length : 0;
-
+  const dimensions = payload?.data?.[0]?.embedding?.length ?? 0;
   return {
     ok: dimensions === 384,
-    summary:
-      dimensions === 384
-        ? `${model} authenticated and returned the expected 384-dimensional embedding.`
-        : `${model} returned ${dimensions || 'an unknown number of'} dimensions; the database expects 384.`,
+    summary: `${model} returned ${dimensions} dimensions (the schema expects 384).`,
   };
 }
 
 async function run() {
   console.log('Studium AI provider check (secret values are never printed)');
 
-  const checks = await Promise.allSettled([checkOpenRouter(), checkHuggingFace()]);
-  const providers = ['OpenRouter', 'Hugging Face'];
+  const checks = await Promise.allSettled([checkOpenRouter(), checkEmbeddings()]);
+  const providers = ['OpenRouter', 'Embeddings'];
   let failed = false;
 
   checks.forEach((check, index) => {

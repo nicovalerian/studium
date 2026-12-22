@@ -1,11 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { chat } from '../ai/service';
-import { generateEmbedding } from './huggingface';
+import { generateEmbedding } from './embed';
 import { searchWithHistory } from './search';
 
 vi.mock('../ai/service', () => ({ chat: vi.fn() }));
-vi.mock('./huggingface', () => ({ generateEmbedding: vi.fn() }));
+vi.mock('./embed', () => ({ generateEmbedding: vi.fn() }));
 
 const chunk = (id: string, similarity: number) => ({
   id,

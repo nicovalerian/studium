@@ -4,6 +4,8 @@ import { generateDocumentEmbeddings } from '@/lib/embeddings/generate';
 
 const STUCK_THRESHOLD_MS = 20 * 60 * 1000;
 
+export const maxDuration = 300;
+
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id: documentId } = await params;
   const supabase = await createClient();

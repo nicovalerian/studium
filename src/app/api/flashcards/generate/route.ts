@@ -6,6 +6,8 @@ import { EMAIL_VERIFICATION_REQUIRED_ERROR_CODE } from '@/lib/auth/access';
 const MAX_CONTENT_LENGTH = 24000;
 const MIN_CONTENT_LENGTH = 200;
 
+export const maxDuration = 300;
+
 export async function POST(request: Request) {
   const supabase = await createClient();
   const requestId = crypto.randomUUID();

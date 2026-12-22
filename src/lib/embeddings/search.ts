@@ -1,6 +1,6 @@
 ﻿import { SupabaseClient } from '@supabase/supabase-js';
 import { chat } from '../ai/service';
-import { generateEmbedding } from './huggingface';
+import { generateEmbedding } from './embed';
 import type { ChatMessage, DocumentChunk } from '../ai/types';
 
 /** Room for five passages, including the 2,000-character ones stored by earlier versions. */

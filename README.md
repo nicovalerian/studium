@@ -36,7 +36,7 @@ Transform your study materials into an interactive AI-powered workspace. Upload 
 
 1. **Parse** - Extract text from PDF/DOCX files
 2. **Chunk** - Intelligently split content into 500-character segments
-3. **Embed** - Generate 384-dimensional vectors using HuggingFace
+3. **Embed** - Generate 384-dimensional vectors with all-MiniLM-L6-v2
 4. **Index** - Store in Supabase pgvector for fast similarity search
 5. **Retrieve** - Power chat with context-aware responses
 
@@ -47,7 +47,7 @@ Transform your study materials into an interactive AI-powered workspace. Upload 
 | **Frontend**     | Next.js 14 (App Router), React 18, TypeScript (strict mode) |
 | **Styling**      | Tailwind CSS, Radix UI (shadcn/ui components)               |
 | **Backend**      | Supabase (Auth, Postgres, Storage, SSR)                     |
-| **AI/ML**        | OpenRouter, HuggingFace Inference API                       |
+| **AI/ML**        | OpenRouter (chat and embeddings)                            |
 | **Database**     | PostgreSQL with pgvector extension                          |
 | **Testing**      | Vitest (unit), Playwright (E2E), Lighthouse CI              |
 | **Code Quality** | ESLint, Prettier                                            |
@@ -59,7 +59,6 @@ Transform your study materials into an interactive AI-powered workspace. Upload 
 - **Node.js** 18+ with npm
 - **Supabase** project ([create one free](https://supabase.com))
 - **OpenRouter** API key ([get started](https://openrouter.ai/settings/keys))
-- **HuggingFace** access token ([create token](https://huggingface.co/settings/tokens))
 
 > **Note:** Google OAuth is optional. The app fully supports email/password authentication with email confirmation.
 
@@ -90,13 +89,10 @@ Fill in the values in `.env.local`:
 NEXT_PUBLIC_SITE_URL=http://localhost:3000
 NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
-SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
 
 OPENROUTER_API_KEY=your-openrouter-api-key
 OPENROUTER_CHAT_MODEL=qwen/qwen3.7-flash
 
-HUGGINGFACE_API_KEY=hf_your-token
-HUGGINGFACE_EMBEDDING_MODEL=sentence-transformers/all-MiniLM-L6-v2
 ```
 
 Optional for local UI and test work:
@@ -216,7 +212,7 @@ This project is licensed under the MIT License - see the [LICENSE](./LICENSE) fi
 
 - Built with [Next.js](https://nextjs.org/) and [Supabase](https://supabase.com/)
 - UI components from [shadcn/ui](https://ui.shadcn.com/)
-- AI powered by [OpenRouter](https://openrouter.ai/) and [HuggingFace](https://huggingface.co/)
+- AI powered by [OpenRouter](https://openrouter.ai/)
 
 ---
 

@@ -5,7 +5,8 @@ import { useDropzone } from 'react-dropzone';
 import { Upload, FileText, Loader2, Lock } from 'lucide-react';
 import { Progress } from '@/components/ui/progress';
 import { useToast } from '@/hooks/use-toast';
-import { ALLOWED_MIME_TYPES, MAX_FILE_SIZE } from '@/lib/file-processing';
+import { ALLOWED_MIME_TYPES, MAX_FILE_SIZE, getFileType, storagePath } from '@/lib/file-processing/limits';
+import { createClient } from '@/lib/supabase/client';
 import type { WorkspaceAccessState } from '@/lib/auth/access';
 import { cn } from '@/lib/utils';
 
@@ -58,15 +59,29 @@ export function FileUpload({
       setIsUploading(true);
       setProgress(10);
 
-      const formData = new FormData();
-      formData.append('file', file);
-      formData.append('class_id', classId);
-
       try {
-        setProgress(30);
+        // Straight to storage: hosts cap the size of a request to the app itself.
+        const supabase = createClient();
+        const { data: auth } = await supabase.auth.getUser();
+        const fileType = getFileType(file.type);
+        if (!auth.user || !fileType) throw new Error('Sign in again to upload.');
+
+        const documentId = crypto.randomUUID();
+        const { error: storageError } = await supabase.storage
+          .from('documents')
+          .upload(storagePath(auth.user.id, documentId, fileType), file, { contentType: file.type });
+        if (storageError) throw new Error('The file could not be uploaded. Try again.');
+
+        setProgress(40);
         const response = await fetch('/api/upload', {
           method: 'POST',
-          body: formData,
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            document_id: documentId,
+            class_id: classId,
+            filename: file.name,
+            type: file.type,
+          }),
         });
 
         setProgress(70);

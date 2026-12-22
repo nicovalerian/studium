@@ -1,6 +1,6 @@
-import { createClient as createServiceClient } from '@supabase/supabase-js';
+import type { SupabaseClient } from '@supabase/supabase-js';
 import { chunkText } from './chunker';
-import { generateEmbedding } from './huggingface';
+import { generateEmbedding } from './embed';
 
 /** Passages embedded at once, so a long file doesn't wait on a hundred calls in a row. */
 const EMBEDDING_CONCURRENCY = 6;
@@ -27,29 +27,17 @@ async function withRetry<T>(
   throw lastError;
 }
 
+/** `supabase` is the signed-in user's client: row level security limits it to their documents. */
 export async function generateDocumentEmbeddings(
-  _userSupabase: unknown,
+  supabase: SupabaseClient,
   documentId: string,
   content: string
 ): Promise<{ embedding_status: 'completed' | 'failed' | 'processing'; error_message?: string }> {
-  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
-    console.error('Missing Supabase environment variables');
-    return {
-      embedding_status: 'failed',
-      error_message: 'Server configuration error: missing database credentials',
-    };
-  }
-
-  const serviceSupabase = createServiceClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL,
-    process.env.SUPABASE_SERVICE_ROLE_KEY
-  );
-
   const processingTimestamp = new Date().toISOString();
   const stuckThreshold = new Date(Date.now() - STUCK_THRESHOLD_MS).toISOString();
 
   // Step 1: Fetch current document state
-  const { data: currentDoc, error: currentDocError } = await serviceSupabase
+  const { data: currentDoc, error: currentDocError } = await supabase
     .from('documents')
     .select('embedding_status, processing_started_at')
     .eq('id', documentId)
@@ -58,7 +46,7 @@ export async function generateDocumentEmbeddings(
   if (currentDocError) {
     console.error('Embedding claim fetch error:', currentDocError);
     await markDocumentFailed(
-      serviceSupabase,
+      supabase,
       documentId,
       `Failed to fetch document for processing: ${currentDocError.message}`
     );
@@ -97,7 +85,7 @@ export async function generateDocumentEmbeddings(
   }
 
   // Step 3: Claim with simple equality check (no OR filter)
-  const { data: claimed, error: claimError } = await serviceSupabase
+  const { data: claimed, error: claimError } = await supabase
     .from('documents')
     .update({
       embedding_status: 'processing',
@@ -112,7 +100,7 @@ export async function generateDocumentEmbeddings(
   if (claimError) {
     console.error('Embedding claim error:', claimError);
     await markDocumentFailed(
-      serviceSupabase,
+      supabase,
       documentId,
       `Failed to claim document for processing: ${claimError.message}`
     );
@@ -134,7 +122,7 @@ export async function generateDocumentEmbeddings(
       throw new Error('Document content is empty');
     }
 
-    await serviceSupabase
+    await supabase
       .from('document_chunks')
       .delete()
       .eq('document_id', documentId)
@@ -156,10 +144,10 @@ export async function generateDocumentEmbeddings(
           chunk_index: start + offset,
         }))
       );
-      await serviceSupabase.from('document_chunks').insert(rows).throwOnError();
+      await supabase.from('document_chunks').insert(rows).throwOnError();
     }
 
-    await serviceSupabase
+    await supabase
       .from('documents')
       .update({
         embedding_status: 'completed',
@@ -176,15 +164,14 @@ export async function generateDocumentEmbeddings(
       error instanceof Error ? error.message : 'Unknown error during embedding generation';
     console.error(`Document ${documentId} embedding failed:`, errorMessage);
 
-    await markDocumentFailed(serviceSupabase, documentId, errorMessage);
+    await markDocumentFailed(supabase, documentId, errorMessage);
 
     return { embedding_status: 'failed', error_message: errorMessage };
   }
 }
 
 async function markDocumentFailed(
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  supabase: any,
+  supabase: SupabaseClient,
   documentId: string,
   errorMessage: string
 ): Promise<void> {

@@ -10,6 +10,8 @@ import { EMAIL_VERIFICATION_REQUIRED_ERROR_CODE } from '@/lib/auth/access';
 /** The saved replies have no SOURCES line, and a model that sees them tends to drop it too. */
 const SOURCES_REMINDER = '(End with the SOURCES line.)';
 
+export const maxDuration = 300;
+
 export async function POST(request: Request) {
   const supabase = await createClient();
   const { data, error: userError } = await supabase.auth.getUser();

@@ -33,7 +33,7 @@ CREATE TABLE documents (
   updated_at TIMESTAMPTZ DEFAULT now()
 );
 
--- Document chunks with embeddings (384 dimensions for HuggingFace all-MiniLM-L6-v2)
+-- Document chunks with embeddings (384 dimensions for all-MiniLM-L6-v2)
 CREATE TABLE document_chunks (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   document_id UUID NOT NULL REFERENCES documents(id) ON DELETE CASCADE,
@@ -66,8 +66,10 @@ CREATE TABLE flashcards (
   created_at TIMESTAMPTZ DEFAULT now()
 );
 
--- Create index for vector similarity search
-CREATE INDEX ON document_chunks USING ivfflat (embedding vector_cosine_ops) WITH (lists = 100);
+-- Searches stay exact: each one only covers one class. An ivfflat index built on an empty table
+-- picks its clusters from nothing and then misses matching passages.
+CREATE INDEX IF NOT EXISTS documents_class_id_idx ON documents (class_id);
+CREATE INDEX IF NOT EXISTS messages_class_id_idx ON messages (class_id, created_at);
 
 -- Vector similarity search function
 CREATE OR REPLACE FUNCTION match_document_chunks(
@@ -135,8 +137,12 @@ CREATE POLICY "documents_update" ON documents FOR UPDATE
 CREATE POLICY "documents_delete" ON documents FOR DELETE
   USING (auth.uid() = user_id);
 
--- DOCUMENT_CHUNKS policies (read-only for users, INSERT via service role)
+-- DOCUMENT_CHUNKS policies (passages belong to whoever owns the document)
 CREATE POLICY "document_chunks_select" ON document_chunks FOR SELECT
+  USING (document_id IN (SELECT id FROM documents WHERE user_id = auth.uid()));
+CREATE POLICY "document_chunks_insert" ON document_chunks FOR INSERT
+  WITH CHECK (document_id IN (SELECT id FROM documents WHERE user_id = auth.uid()));
+CREATE POLICY "document_chunks_delete" ON document_chunks FOR DELETE
   USING (document_id IN (SELECT id FROM documents WHERE user_id = auth.uid()));
 
 -- MESSAGES policies

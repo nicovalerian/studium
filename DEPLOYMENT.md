@@ -1,6 +1,6 @@
 # Studium deployment guide
 
-This guide covers the current production shape of Studium: Next.js on DigitalOcean App Platform, Supabase for auth/database/storage, OpenRouter for chat generation, and HuggingFace for embeddings.
+This guide covers the current production shape of Studium: Next.js on Vercel, Supabase for auth/database/storage, and OpenRouter for chat and embeddings.
 
 ## Pre-deploy checklist
 
@@ -9,15 +9,16 @@ Before wiring up infrastructure, make sure all of these are true locally:
 - `npm run build` succeeds.
 - Your Supabase schema and storage policies are up to date.
 - You know the final public app URL you want to use for `NEXT_PUBLIC_SITE_URL`.
-- You have OpenRouter and HuggingFace credentials ready.
+- You have OpenRouter credentials ready.
 
 ## 1. Supabase
 
 ### Database and storage
 
 1. Run [`supabase/schema.sql`](./supabase/schema.sql).
-2. Create a private storage bucket named `documents`.
-3. Run [`supabase/storage-policies.sql`](./supabase/storage-policies.sql).
+2. Run [`supabase/storage-policies.sql`](./supabase/storage-policies.sql). It also creates the private `documents` bucket.
+
+On a database that already exists, run the files in [`supabase/migrations`](./supabase/migrations) instead.
 
 The schema creates:
 
@@ -53,26 +54,17 @@ The default chat model in the codebase is `qwen/qwen3.7-flash`, with
 
 > **Billing:** OpenRouter is prepaid. Chat and flashcards stop when the credit runs out.
 
-### HuggingFace
+Embeddings use the same key, with `sentence-transformers/all-minilm-l6-v2` by default. The
+schema expects 384 dimensions, so a different `OPENROUTER_EMBEDDING_MODEL` needs a schema change.
 
-Create an access token and set:
-
-- `HUGGINGFACE_API_KEY`
-- `HUGGINGFACE_EMBEDDING_MODEL`
-
-The current embedding default is `sentence-transformers/all-MiniLM-L6-v2`, and the Supabase schema expects 384-dimensional embeddings.
-
-Run `npm run ai:check` before deploying to verify both credentials, the configured OpenRouter
-model, a minimal inference request, and the Hugging Face embedding dimensions. The check never
+Run `npm run ai:check` before deploying to verify the key, the configured OpenRouter
+model, a minimal inference request, and the embedding dimensions. The check never
 prints credential values or embedding vectors.
 
-## 3. App Platform configuration
+## 3. Vercel
 
-Create a DigitalOcean App Platform web service with:
-
-- Build command: `npm run build`
-- Run command: `npm run start`
-- HTTP port: `3000`
+Import the repository as a Next.js project. `vercel.json` puts the functions in Singapore; pick the
+region closest to your Supabase project.
 
 Set these environment variables in the app:
 
@@ -81,13 +73,10 @@ Set these environment variables in the app:
 | `NEXT_PUBLIC_SITE_URL`          | Yes      | Public origin for auth redirects                     |
 | `NEXT_PUBLIC_SUPABASE_URL`      | Yes      | Supabase project URL                                 |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Yes      | Browser auth key                                     |
-| `SUPABASE_SERVICE_ROLE_KEY`     | Yes      | Needed for document embedding writes                 |
 | `OPENROUTER_API_KEY`           | Yes      | Chat and flashcard generation                        |
 | `OPENROUTER_CHAT_MODEL`        | No       | Defaults to `qwen/qwen3.7-flash`                       |
-| `HUGGINGFACE_API_KEY`           | Yes      | Embedding generation                                 |
-| `HUGGINGFACE_EMBEDDING_MODEL`   | No       | Defaults to `sentence-transformers/all-MiniLM-L6-v2` |
 
-Mark secrets as encrypted in App Platform.
+Mark the OpenRouter key as sensitive.
 
 ## 4. Post-deploy auth pass
 
@@ -114,8 +103,6 @@ Run through this quick checklist:
 
 ### Upload succeeds but processing fails
 
-- Confirm `SUPABASE_SERVICE_ROLE_KEY` is set.
-- Confirm `HUGGINGFACE_API_KEY` is valid.
 - Check the app logs for embedding or insert failures.
 
 ### Chat or flashcards return "AI service unavailable"
