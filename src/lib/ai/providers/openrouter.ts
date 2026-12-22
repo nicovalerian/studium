@@ -3,14 +3,15 @@ import type { ChatCompletionMessageParam } from 'openai/resources/chat/completio
 import type { ChatMessage } from '../types';
 
 const OPENROUTER_BASE_URL = 'https://openrouter.ai/api/v1';
-const DEFAULT_MODEL = 'openai/gpt-6-luna';
+const DEFAULT_MODEL = 'qwen/qwen3.7-flash';
 /** OpenRouter answers with this one when the main model is down or rate limited. */
-const FALLBACK_MODEL = 'anthropic/claude-haiku-5.5';
+const FALLBACK_MODEL = 'tencent/hy4-flash';
 
 /**
  * OpenRouter's own request fields, which the OpenAI types don't know. Thinking counts against
- * max_tokens and can use all of it, leaving the answer empty, so it is off for the default
- * models. A model set by hand gets no setting, since some reject it.
+ * max_tokens and can use all of it, leaving the answer empty, so it is off for the default model
+ * (which also takes about 13 s with it on, 2 s without). A model set by hand gets no setting,
+ * since some reject it.
  */
 function openRouterOptions(model: string): object {
   if (model !== DEFAULT_MODEL) return { models: [model, FALLBACK_MODEL] };
@@ -69,7 +70,7 @@ export async function chatWithOpenRouter(
       model,
       messages,
       max_tokens: 2048,
-      temperature: 0.7,
+      temperature: 0.3,
     });
 
     return {

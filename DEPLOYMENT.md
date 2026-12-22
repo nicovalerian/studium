@@ -48,8 +48,8 @@ Create an API key with a spending limit and set:
 - `OPENROUTER_API_KEY`
 - `OPENROUTER_CHAT_MODEL`
 
-The default chat model in the codebase is `openai/gpt-6-luna`, with
-`anthropic/claude-haiku-5.5` as the fallback.
+The default chat model in the codebase is `qwen/qwen3.7-flash`, with
+`tencent/hy4-flash` as the fallback.
 
 > **Billing:** OpenRouter is prepaid. Chat and flashcards stop when the credit runs out.
 
@@ -83,7 +83,7 @@ Set these environment variables in the app:
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Yes      | Browser auth key                                     |
 | `SUPABASE_SERVICE_ROLE_KEY`     | Yes      | Needed for document embedding writes                 |
 | `OPENROUTER_API_KEY`           | Yes      | Chat and flashcard generation                        |
-| `OPENROUTER_CHAT_MODEL`        | No       | Defaults to `openai/gpt-6-luna`                       |
+| `OPENROUTER_CHAT_MODEL`        | No       | Defaults to `qwen/qwen3.7-flash`                       |
 | `HUGGINGFACE_API_KEY`           | Yes      | Embedding generation                                 |
 | `HUGGINGFACE_EMBEDDING_MODEL`   | No       | Defaults to `sentence-transformers/all-MiniLM-L6-v2` |
 

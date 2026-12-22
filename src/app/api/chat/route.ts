@@ -1,11 +1,14 @@
 ﻿import { createClient } from '@/lib/supabase/server';
 import { NextResponse } from 'next/server';
 import { chat } from '@/lib/ai/service';
-import { addOpenings, buildContext, searchSimilarChunks } from '@/lib/embeddings/search';
+import { addOpenings, buildContext, searchWithHistory } from '@/lib/embeddings/search';
 import { splitCitedSources } from '@/lib/ai/cited';
 import { pickExcerpt } from '@/lib/embeddings/excerpt';
 import type { ChatMessage } from '@/lib/ai/types';
 import { EMAIL_VERIFICATION_REQUIRED_ERROR_CODE } from '@/lib/auth/access';
+
+/** The saved replies have no SOURCES line, and a model that sees them tends to drop it too. */
+const SOURCES_REMINDER = '(End with the SOURCES line.)';
 
 export async function POST(request: Request) {
   const supabase = await createClient();
@@ -93,8 +96,8 @@ export async function POST(request: Request) {
       content: m.content,
     }));
 
-    const [chunks, { data: documents, error: documentsError }] = await Promise.all([
-      searchSimilarChunks(supabase, class_id, message),
+    const [{ chunks, query }, { data: documents, error: documentsError }] = await Promise.all([
+      searchWithHistory(supabase, class_id, message, history),
       supabase
         .from('documents')
         .select('id, display_name, filename, content')
@@ -120,7 +123,7 @@ export async function POST(request: Request) {
 
     let aiResponse;
     try {
-      aiResponse = await chat({ context, history, message });
+      aiResponse = await chat({ context, history, message: `${message}\n\n${SOURCES_REMINDER}` });
     } catch (error) {
       console.error('AI chat error:', {
         requestId,
@@ -166,12 +169,13 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Failed to save user message.' }, { status: 500 });
     }
 
-    // Only the passages the answer relied on, so an off-topic question shows none.
-    const quoted = cited ? used.filter((_, index) => cited.includes(index + 1)) : used;
+    // Only the passages the answer relied on, so an off-topic question shows none. If the model
+    // didn't say, the two best matches.
+    const quoted = cited ? used.filter((_, index) => cited.includes(index + 1)) : chunks.slice(0, 2);
     const sources = quoted.map((c) => ({
       document_id: c.document_id,
       document_name: c.document_name,
-      chunk_preview: pickExcerpt(c.content, message, answer),
+      chunk_preview: pickExcerpt(c.content, `${message} ${query}`, answer),
     }));
 
     const saveAssistant = (withSources: boolean) =>

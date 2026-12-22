@@ -93,7 +93,7 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
 SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
 
 OPENROUTER_API_KEY=your-openrouter-api-key
-OPENROUTER_CHAT_MODEL=openai/gpt-6-luna
+OPENROUTER_CHAT_MODEL=qwen/qwen3.7-flash
 
 HUGGINGFACE_API_KEY=hf_your-token
 HUGGINGFACE_EMBEDDING_MODEL=sentence-transformers/all-MiniLM-L6-v2

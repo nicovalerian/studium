@@ -1,6 +1,7 @@
 ﻿import { SupabaseClient } from '@supabase/supabase-js';
+import { chat } from '../ai/service';
 import { generateEmbedding } from './huggingface';
-import type { DocumentChunk } from '../ai/types';
+import type { ChatMessage, DocumentChunk } from '../ai/types';
 
 /** Room for five passages, including the 2,000-character ones stored by earlier versions. */
 const MAX_CONTEXT_LENGTH = 12000;
@@ -27,6 +28,12 @@ async function matchChunks(
   return (data || []) as DocumentChunk[];
 }
 
+/** A file uploaded twice would otherwise fill the results with each passage twice. */
+function withoutRepeats(chunks: DocumentChunk[]): DocumentChunk[] {
+  const seen = new Set<string>();
+  return chunks.filter(({ content }) => !seen.has(content) && seen.add(content));
+}
+
 export async function searchSimilarChunks(
   supabase: SupabaseClient,
   classId: string,
@@ -47,11 +54,11 @@ export async function searchSimilarChunks(
           queryEmbedding,
           classId,
           candidateThreshold,
-          maxCount
+          maxCount * 2
         );
 
         if (chunks.length > 0) {
-          return chunks;
+          return withoutRepeats(chunks).slice(0, maxCount);
         }
       } catch (error) {
         console.error('Error searching chunks:', {
@@ -67,6 +74,66 @@ export async function searchSimilarChunks(
     console.error('Failed to generate query embedding:', error);
     return [];
   }
+}
+
+const SHORT_QUESTION = 80;
+/** Below this the best passage is usually about something else. */
+const WEAK_MATCH = 0.5;
+const REWRITE_EXTRA = 3;
+
+const REWRITE_PROMPT = `You turn a student's message into a search query for their lecture files.
+Write one line: the question on its own terms, in the language the excerpts are written in. Translate it if needed, and put in the topic it refers back to ("why is that?" needs the topic from the last question).
+Keep names and technical terms. Do not answer it. Reply with the query only.`;
+
+/** The message as a standalone query in the files' language, or null if that didn't work. */
+async function rewriteQuery(
+  message: string,
+  previous: string | undefined,
+  excerpts: DocumentChunk[]
+): Promise<string | null> {
+  try {
+    const reply = await chat({
+      context: '',
+      history: [],
+      system: REWRITE_PROMPT,
+      message: [
+        `Excerpts:\n${excerpts.map((c) => c.content.trim().slice(0, 200)).join('\n')}`,
+        previous && `Last question: ${previous.slice(0, 500)}`,
+        `Message: ${message.slice(0, 1000)}`,
+      ]
+        .filter(Boolean)
+        .join('\n\n'),
+    });
+    return reply.rateLimited ? null : reply.content.trim().slice(0, 500) || null;
+  } catch (error) {
+    console.error('Query rewrite failed:', error);
+    return null;
+  }
+}
+
+/**
+ * Passages for the question. When the match is weak or the question is a short follow-up, it also
+ * searches with a rewritten query: the embedding model mostly knows English, so an Indonesian
+ * question misses English notes, and "why is that?" says nothing about the topic by itself.
+ */
+export async function searchWithHistory(
+  supabase: SupabaseClient,
+  classId: string,
+  message: string,
+  history: ChatMessage[]
+): Promise<{ chunks: DocumentChunk[]; query: string }> {
+  const direct = await searchSimilarChunks(supabase, classId, message);
+  const previous = history.filter((m) => m.role === 'user').at(-1)?.content;
+  const isFollowUp = Boolean(previous) && message.length < SHORT_QUESTION;
+  const isWeak = (direct[0]?.similarity ?? 0) < WEAK_MATCH;
+  if (direct.length === 0 || !(isFollowUp || isWeak)) return { chunks: direct, query: message };
+
+  const query = await rewriteQuery(message, previous, direct.slice(0, 3));
+  if (!query) return { chunks: direct, query: message };
+
+  const found = await searchSimilarChunks(supabase, classId, query);
+  const extra = found.filter((c) => !direct.some((d) => d.id === c.id)).slice(0, REWRITE_EXTRA);
+  return { chunks: withoutRepeats([...direct, ...extra]).sort((a, b) => b.similarity - a.similarity), query };
 }
 
 const MAX_OPENINGS = 4;

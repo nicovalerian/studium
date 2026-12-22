@@ -28,7 +28,7 @@ jobs:
           NEXT_PUBLIC_SUPABASE_URL: https://placeholder.supabase.co
           NEXT_PUBLIC_SUPABASE_ANON_KEY: placeholder-for-build
           OPENROUTER_API_KEY: placeholder-for-build
-          OPENROUTER_CHAT_MODEL: openai/gpt-6-luna
+          OPENROUTER_CHAT_MODEL: qwen/qwen3.7-flash
           HUGGINGFACE_API_KEY: placeholder-for-build
           HUGGINGFACE_EMBEDDING_MODEL: sentence-transformers/all-MiniLM-L6-v2
 
@@ -43,7 +43,7 @@ jobs:
   #     NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
   #     SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
   #     OPENROUTER_API_KEY: placeholder-for-build
-  #     OPENROUTER_CHAT_MODEL: openai/gpt-6-luna
+  #     OPENROUTER_CHAT_MODEL: qwen/qwen3.7-flash
   #     HUGGINGFACE_API_KEY: placeholder-for-build
   #     HUGGINGFACE_EMBEDDING_MODEL: sentence-transformers/all-MiniLM-L6-v2
   #     TEST_USER_EMAIL: test@studium.local

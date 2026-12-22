@@ -4,7 +4,7 @@ config({ path: '.env.local', quiet: true });
 
 const OPENROUTER_BASE_URL = 'https://openrouter.ai/api/v1';
 const HF_BASE_URL = 'https://router.huggingface.co/hf-inference/models';
-const DEFAULT_CHAT_MODEL = 'openai/gpt-6-luna';
+const DEFAULT_CHAT_MODEL = 'qwen/qwen3.7-flash';
 const DEFAULT_EMBEDDING_MODEL = 'sentence-transformers/all-MiniLM-L6-v2';
 
 function summarizeError(payload, fallback) {
