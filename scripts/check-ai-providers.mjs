@@ -4,7 +4,7 @@ config({ path: '.env.local', quiet: true });
 
 const DO_BASE_URL = 'https://inference.do-ai.run/v1';
 const HF_BASE_URL = 'https://router.huggingface.co/hf-inference/models';
-const DEFAULT_CHAT_MODEL = 'llama-4-maverick';
+const DEFAULT_CHAT_MODEL = 'deepseek-v4.1-flash';
 const DEFAULT_EMBEDDING_MODEL = 'sentence-transformers/all-MiniLM-L6-v2';
 
 function summarizeError(payload, fallback) {
@@ -61,7 +61,8 @@ async function checkDigitalOcean() {
     body: JSON.stringify({
       model,
       messages: [{ role: 'user', content: 'Reply with only: OK' }],
-      max_tokens: 4,
+      // Reasoning models spend tokens before the visible answer, so leave room.
+      max_tokens: 200,
       temperature: 0,
     }),
   });

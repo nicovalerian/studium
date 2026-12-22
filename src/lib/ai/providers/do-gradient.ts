@@ -3,7 +3,15 @@ import type { ChatCompletionMessageParam } from 'openai/resources/chat/completio
 import type { ChatMessage } from '../types';
 
 const DO_GRADIENT_BASE_URL = 'https://inference.do-ai.run/v1';
-const DEFAULT_MODEL = 'llama-4-maverick';
+const DEFAULT_MODEL = 'deepseek-v4.1-flash';
+
+/**
+ * Thinking counts against max_tokens and can use all of it, leaving the answer empty, so it
+ * is turned off for the default model. Other models get no setting, since some reject it.
+ */
+function reasoningOptions(model: string): object {
+  return model === DEFAULT_MODEL ? { reasoning_effort: 'none' } : {};
+}
 
 let client: OpenAI | null = null;
 
@@ -51,8 +59,10 @@ export async function chatWithDOGradient(
   ];
 
   try {
+    const model = getModel();
     const completion = await openai.chat.completions.create({
-      model: getModel(),
+      ...reasoningOptions(model),
+      model,
       messages,
       max_tokens: 2048,
       temperature: 0.7,

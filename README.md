@@ -93,7 +93,7 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
 SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
 
 DO_GRADIENT_API_KEY=your-do-gradient-api-key
-DO_GRADIENT_CHAT_MODEL=llama-4-maverick
+DO_GRADIENT_CHAT_MODEL=deepseek-v4.1-flash
 
 HUGGINGFACE_API_KEY=hf_your-token
 HUGGINGFACE_EMBEDDING_MODEL=sentence-transformers/all-MiniLM-L6-v2

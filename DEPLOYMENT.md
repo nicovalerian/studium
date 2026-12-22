@@ -48,7 +48,7 @@ Create a serverless inference access key and set:
 - `DO_GRADIENT_API_KEY`
 - `DO_GRADIENT_CHAT_MODEL`
 
-The default chat model in the codebase is `llama-4-maverick`.
+The default chat model in the codebase is `deepseek-v4.1-flash`.
 
 > **Billing:** DigitalOcean Serverless Inference requires a positive prepaid balance. Do not assume
 > promotional account credits satisfy that separate gate; run the provider check before each
@@ -84,7 +84,7 @@ Set these environment variables in the app:
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Yes      | Browser auth key                                     |
 | `SUPABASE_SERVICE_ROLE_KEY`     | Yes      | Needed for document embedding writes                 |
 | `DO_GRADIENT_API_KEY`           | Yes      | Chat and flashcard generation                        |
-| `DO_GRADIENT_CHAT_MODEL`        | No       | Defaults to `llama-4-maverick`                       |
+| `DO_GRADIENT_CHAT_MODEL`        | No       | Defaults to `deepseek-v4.1-flash`                       |
 | `HUGGINGFACE_API_KEY`           | Yes      | Embedding generation                                 |
 | `HUGGINGFACE_EMBEDDING_MODEL`   | No       | Defaults to `sentence-transformers/all-MiniLM-L6-v2` |
 
