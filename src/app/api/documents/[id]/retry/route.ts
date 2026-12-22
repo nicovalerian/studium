@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase/server';
 import { NextResponse } from 'next/server';
 import { generateDocumentEmbeddings } from '@/lib/embeddings/generate';
+import { overQuota } from '@/lib/ai/quota';
 
 const STUCK_THRESHOLD_MS = 20 * 60 * 1000;
 
@@ -38,6 +39,9 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       { status: 400 }
     );
   }
+
+  const limited = await overQuota(supabase, 'embed');
+  if (limited) return limited;
 
   const embeddingResult = await generateDocumentEmbeddings(supabase, documentId, document.content);
 

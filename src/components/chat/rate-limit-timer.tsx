@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { Clock } from 'lucide-react';
 import { Progress } from '@/components/ui/progress';
+import { waitText } from '@/lib/ai/wait-text';
 
 interface RateLimitTimerProps {
   retryAfter: number;
@@ -37,7 +38,7 @@ export function RateLimitTimer({ retryAfter, onComplete }: RateLimitTimerProps) 
         <span>Rate limit reached</span>
       </div>
       <p className="text-sm tabular-nums">
-        Please wait {timeLeft} seconds before sending another message.
+        You can send another message in {waitText(timeLeft)}.
       </p>
       <Progress
         value={progress}

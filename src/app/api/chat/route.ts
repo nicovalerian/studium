@@ -5,6 +5,7 @@ import { addOpenings, buildContext, searchWithHistory } from '@/lib/embeddings/s
 import { splitCitedSources } from '@/lib/ai/cited';
 import { pickExcerpt } from '@/lib/embeddings/excerpt';
 import type { ChatMessage } from '@/lib/ai/types';
+import { overQuota } from '@/lib/ai/quota';
 import { EMAIL_VERIFICATION_REQUIRED_ERROR_CODE } from '@/lib/auth/access';
 
 /** The saved replies have no SOURCES line, and a model that sees them tends to drop it too. */
@@ -74,6 +75,9 @@ export async function POST(request: Request) {
       }
       return NextResponse.json({ error: 'Class not found' }, { status: 404 });
     }
+
+    const limited = await overQuota(supabase, 'chat');
+    if (limited) return limited;
 
     const { data: historyRaw, error: historyError } = await supabase
       .from('messages')

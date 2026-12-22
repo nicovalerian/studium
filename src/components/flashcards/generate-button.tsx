@@ -43,7 +43,9 @@ export function GenerateButton({
       });
 
       if (!response.ok) {
-        throw new Error('Failed to generate flashcards');
+        // Over the limit, the server says when to come back.
+        const body = response.status === 429 ? await response.json().catch(() => null) : null;
+        throw new Error(body?.error || 'Failed to generate flashcards. Please try again.');
       }
 
       const data = await response.json();
@@ -65,7 +67,10 @@ export function GenerateButton({
       console.error('Error generating flashcards:', error);
       toast({
         title: 'Error',
-        description: 'Failed to generate flashcards. Please try again.',
+        description:
+          error instanceof Error
+            ? error.message
+            : 'Failed to generate flashcards. Please try again.',
         variant: 'destructive',
       });
     } finally {

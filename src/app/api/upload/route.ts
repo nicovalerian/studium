@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server';
 import { extractText } from '@/lib/file-processing';
 import { getFileType, storagePath, MAX_FILE_SIZE } from '@/lib/file-processing/limits';
 import { generateDocumentEmbeddings } from '@/lib/embeddings/generate';
+import { overQuota } from '@/lib/ai/quota';
 import { EMAIL_VERIFICATION_REQUIRED_ERROR_CODE } from '@/lib/auth/access';
 
 /** Reading and embedding a long file takes a while. */
@@ -56,6 +57,13 @@ export async function POST(request: Request) {
   // The path is built here from the session, so nobody can point it at another user's file.
   const filePath = storagePath(user.id, documentId, fileType);
   const bucket = supabase.storage.from('documents');
+
+  const limited = await overQuota(supabase, 'embed');
+  if (limited) {
+    await bucket.remove([filePath]);
+    return limited;
+  }
+
   const { data: file, error: downloadError } = await bucket.download(filePath);
 
   if (downloadError || !file) {

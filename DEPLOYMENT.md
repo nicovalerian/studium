@@ -52,6 +52,14 @@ Create an API key with a spending limit and set:
 The default chat model in the codebase is `qwen/qwen3.7-flash`, with
 `tencent/hy4-flash` as the fallback.
 
+Every call to a model is limited in the database, by `take_ai_quota()`:
+
+| What | Per account | Per account, per day | Whole app, per day |
+| --- | --- | --- | --- |
+| Questions | 20 in 10 minutes | 100 | 1,000 |
+| Flashcard sets | 5 in an hour | 15 | 150 |
+| Uploads and retries | 15 in an hour | 40 | 400 |
+
 > **Billing:** OpenRouter is prepaid. Chat and flashcards stop when the credit runs out.
 
 Embeddings use the same key, with `sentence-transformers/all-minilm-l6-v2` by default. The

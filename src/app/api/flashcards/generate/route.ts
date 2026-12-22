@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase/server';
 import { NextResponse } from 'next/server';
 import { generateFlashcards } from '@/lib/flashcards/generator';
+import { overQuota } from '@/lib/ai/quota';
 import { EMAIL_VERIFICATION_REQUIRED_ERROR_CODE } from '@/lib/auth/access';
 
 const MAX_CONTENT_LENGTH = 24000;
@@ -161,6 +162,9 @@ export async function POST(request: Request) {
       { status: 400 }
     );
   }
+
+  const limited = await overQuota(supabase, 'flashcards');
+  if (limited) return limited;
 
   const result = await generateFlashcards(combinedContent);
 
