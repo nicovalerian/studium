@@ -64,9 +64,9 @@ export function WorkspaceAccessBanner({
         <div className="flex items-start gap-2.5">
           <Eye className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
           <p className="text-sm text-warm-600">
-            <span className="font-semibold text-foreground">Guest preview.</span> Explore the
-            dashboard first. Sign in when you are ready to upload files, chat, and generate
-            flashcards.
+            <span className="font-semibold text-foreground">You’re trying a sample.</span> The notes
+            and their answers were written in advance. Create an account to ask about your own
+            files.
           </p>
         </div>
       </div>
@@ -141,7 +141,7 @@ export function WorkspaceAccessDialog({
           </AlertDialogTitle>
           <AlertDialogDescription className="text-sm text-muted-foreground">
             {state === 'guest'
-              ? `You can browse the dashboard as a guest, but you need an account to ${actionLabel}.`
+              ? `The sample is free to look around. You need an account to ${actionLabel}.`
               : `${email ? `We sent a verification link to ${email}. ` : ''}Please confirm that email before you ${actionLabel}.`}
           </AlertDialogDescription>
         </AlertDialogHeader>

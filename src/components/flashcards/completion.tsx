@@ -12,7 +12,12 @@ interface CompletionScreenProps {
   missed: number;
   onReviewMissed: () => void;
   onRestart: () => void;
-  classId: string;
+  backHref: string;
+  /** When the first of the cards you had comes back, such as "tomorrow". */
+  backWhen: string | null;
+  /** Some marks didn't reach the server. */
+  unsaved: boolean;
+  isSample: boolean;
 }
 
 export function CompletionScreen({
@@ -21,7 +26,10 @@ export function CompletionScreen({
   missed,
   onReviewMissed,
   onRestart,
-  classId,
+  backHref,
+  backWhen,
+  unsaved,
+  isSample,
 }: CompletionScreenProps) {
   const skipped = totalReviewed - got - missed;
   return (
@@ -42,11 +50,28 @@ export function CompletionScreen({
             ? 'Nothing marked as missed.'
             : 'You had every one.'}
         {skipped > 0 ? ` ${skipped} skipped.` : ''}
+        {backWhen && !unsaved
+          ? isSample
+            ? ` With your own cards, the ones you had would be back ${backWhen}.`
+            : ` The first of the ones you had is back ${backWhen}.`
+          : ''}
       </p>
+      {unsaved ? (
+        <p className="-mt-4 mb-8 max-w-[44ch] font-bold text-destructive" role="alert">
+          Some of these marks weren’t saved, so those cards will still be due. Check your
+          connection.
+        </p>
+      ) : null}
 
       <div className="flex flex-col gap-3 sm:flex-row">
         {missed > 0 ? (
-          <Button type="button" onClick={onReviewMissed} size="lg" className="min-w-[10rem]" autoFocus>
+          <Button
+            type="button"
+            onClick={onReviewMissed}
+            size="lg"
+            className="min-w-[10rem]"
+            autoFocus
+          >
             <RotateCcw aria-hidden="true" />
             Review {missed} missed
           </Button>
@@ -64,7 +89,7 @@ export function CompletionScreen({
         </Button>
 
         <Button asChild variant="outline" size="lg" className="min-w-[10rem]">
-          <Link href={`/class/${classId}`}>
+          <Link href={backHref}>
             <ArrowLeft aria-hidden="true" />
             Back to class
           </Link>

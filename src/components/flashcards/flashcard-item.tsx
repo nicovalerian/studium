@@ -5,9 +5,10 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Pencil, Trash2, Check, X, ChevronDown } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import type { ReviewState } from '@/lib/flashcards/schedule';
 import { useToast } from '@/hooks/use-toast';
 
-export interface Flashcard {
+export interface Flashcard extends ReviewState {
   id: string;
   front: string;
   back: string;
@@ -161,7 +162,10 @@ export function FlashcardItem({
             <span className="mt-1.5 inline-flex items-center gap-1 text-xs font-medium text-primary">
               {isOpen ? 'Hide answer' : 'Show answer'}
               <ChevronDown
-                className={cn('h-3.5 w-3.5 transition-transform duration-200', isOpen && 'rotate-180')}
+                className={cn(
+                  'h-3.5 w-3.5 transition-transform duration-200',
+                  isOpen && 'rotate-180'
+                )}
                 aria-hidden="true"
               />
             </span>

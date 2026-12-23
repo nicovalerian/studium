@@ -3,13 +3,7 @@
 import { useRef, useState, type KeyboardEvent } from 'react';
 import { StudyCard } from '@/components/flashcards/study-card';
 import { Button } from '@/components/ui/button';
-
-const CARDS = [
-  { id: 'c1', front: 'Which part of working memory stores nothing?', back: 'The central executive. It directs attention.' },
-  { id: 'c2', front: 'What does repeating “the, the, the” block?', back: 'Rehearsal, so words are harder to recall.' },
-  { id: 'c3', front: 'Which part was added in 2000?', back: 'The episodic buffer.' },
-  { id: 'c4', front: 'What is Cowan’s limit?', back: 'Nearer four chunks than seven items.' },
-];
+import { CARDS } from '@/lib/sample-notes';
 
 /** A real round of review with four sample cards, using the same card the app does. */
 export function TryCards() {
@@ -21,7 +15,8 @@ export function TryCards() {
   const card = queue[at];
 
   // The pressed button goes away with the card, so keep focus in the round for the keyboard.
-  const keepFocus = () => requestAnimationFrame(() => boxRef.current?.focus({ preventScroll: true }));
+  const keepFocus = () =>
+    requestAnimationFrame(() => boxRef.current?.focus({ preventScroll: true }));
 
   const mark = (got: boolean) => {
     if (!card) return;
@@ -64,7 +59,12 @@ export function TryCards() {
           <p className="mb-3 text-[15px] font-bold tabular-nums" aria-live="polite">
             Card {at + 1} of {queue.length}
           </p>
-          <StudyCard key={`${card.id}-${at}`} flashcard={card} isFlipped={flipped} onFlip={() => setFlipped((v) => !v)} />
+          <StudyCard
+            key={`${card.id}-${at}`}
+            flashcard={card}
+            isFlipped={flipped}
+            onFlip={() => setFlipped((v) => !v)}
+          />
           <div className="mt-5 flex min-h-12 flex-wrap gap-3">
             {flipped ? (
               <>
@@ -83,7 +83,10 @@ export function TryCards() {
           </div>
         </>
       ) : (
-        <div className="flex min-h-[380px] flex-col items-start justify-center border-2 border-warm-900 bg-white p-8 sm:min-h-[400px] sm:p-12" role="status">
+        <div
+          className="flex min-h-[380px] flex-col items-start justify-center border-2 border-warm-900 bg-white p-8 sm:min-h-[400px] sm:p-12"
+          role="status"
+        >
           <p className="font-display text-5xl font-bold leading-[0.95] tracking-[-0.035em] sm:text-6xl">
             {queue.length - missed.length} of {queue.length}.
           </p>
@@ -94,7 +97,10 @@ export function TryCards() {
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             {missed.length > 0 ? (
-              <Button size="xl" onClick={() => start(queue.filter((item) => missed.includes(item.id)))}>
+              <Button
+                size="xl"
+                onClick={() => start(queue.filter((item) => missed.includes(item.id)))}
+              >
                 Review {missed.length} missed
               </Button>
             ) : null}

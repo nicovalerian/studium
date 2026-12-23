@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase/server';
 import { redirect } from 'next/navigation';
 import { ClassContent } from '@/app/class/[id]/class-content';
+import { SAMPLE_DOCUMENTS } from '@/lib/sample-notes';
 
 export default async function DashboardPage() {
   const supabase = await createClient();
@@ -12,7 +13,8 @@ export default async function DashboardPage() {
     return (
       <ClassContent
         classId={null}
-        initialDocuments={[]}
+        className="Sample: Working memory"
+        initialDocuments={SAMPLE_DOCUMENTS}
         user={null}
         workspacePath="/dashboard"
         workspaceState="guest"

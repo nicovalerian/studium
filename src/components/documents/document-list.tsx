@@ -64,7 +64,9 @@ export function DocumentList({
 }: DocumentListProps) {
   useEffect(() => {
     if (!highlightedId) return;
-    document.getElementById(`document-${highlightedId}`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    document
+      .getElementById(`document-${highlightedId}`)
+      ?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }, [highlightedId]);
 
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
@@ -160,7 +162,7 @@ export function DocumentList({
     <div className="space-y-3">
       <div className="flex items-center justify-between gap-2">
         {isReadOnly ? (
-          <p className="text-sm text-warm-500">Documents are view-only right now.</p>
+          <p className="text-sm text-warm-500">View only</p>
         ) : (
           <>
             <label className="flex min-h-9 cursor-pointer items-center gap-3 pl-2 text-sm text-warm-600">
@@ -256,13 +258,16 @@ export function DocumentList({
                     aria-label={`Select ${doc.display_name || doc.filename}`}
                   />
                 ) : null}
-                
+
                 <div className="min-w-0 flex-1">
                   <p
                     className="break-words text-[16px] font-bold leading-snug text-warm-900"
                     title={doc.display_name || doc.filename}
                   >
-                    <span className="mark-static" style={{ '--marker': markerColor(markers?.[doc.id]) } as CSSProperties}>
+                    <span
+                      className="mark-static"
+                      style={{ '--marker': markerColor(markers?.[doc.id]) } as CSSProperties}
+                    >
                       {doc.display_name || doc.filename}
                     </span>
                   </p>

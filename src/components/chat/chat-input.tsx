@@ -20,7 +20,13 @@ interface ChatInputProps {
 }
 
 export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(function ChatInput(
-  { onSend, isLoading, placeholder = 'Type a message…', workspaceState = 'verified', onBlockedAction },
+  {
+    onSend,
+    isLoading,
+    placeholder = 'Type a message…',
+    workspaceState = 'verified',
+    onBlockedAction,
+  },
   ref
 ) {
   const [input, setInput] = useState('');
@@ -82,12 +88,12 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(function Ch
         <span className="min-w-0 flex-1">
           <span className="block text-sm font-semibold text-warm-800">
             {workspaceState === 'guest'
-              ? 'Sign in to start chatting with your notes'
+              ? 'Ask about your own files'
               : 'Verify your email to start chatting'}
           </span>
           <span className="mt-0.5 block text-xs text-warm-500">
             {workspaceState === 'guest'
-              ? 'You can look around first. Uploading and asking need an account.'
+              ? 'Uploading and typing your own questions need an account.'
               : 'Once your email is confirmed, chat unlocks right away.'}
           </span>
         </span>

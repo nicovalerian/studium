@@ -1,136 +1,28 @@
-<div align="center">
+# Studium
 
-# 📚 Studium
+Upload your lecture notes, ask a question, and see the passage each answer came from. It also writes flashcards from your files and brings them back when you're due to review them.
 
-**AI-Powered Study Workspace**
+**Try it: [studium-notes.vercel.app](https://studium-notes.vercel.app)** ([open the sample class](https://studium-notes.vercel.app/dashboard), no account needed)
 
-[![Next.js](https://img.shields.io/badge/Next.js-14-black?style=flat&logo=next.js&logoColor=white)](https://nextjs.org/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5-blue?style=flat&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![Supabase](https://img.shields.io/badge/Supabase-Platform-green?style=flat&logo=supabase&logoColor=white)](https://supabase.com/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
+![A Cognitive Psychology class in Studium: three lecture files on the left, two answers in the middle, and the passage behind each answer highlighted beside it](docs/screenshot.webp)
 
-Transform your study materials into an interactive AI-powered workspace. Upload documents, chat with your content using retrieval-augmented generation, and generate flashcards automatically.
+## What it does
 
-[Features](#-features) • [Quick Start](#-quick-start) • [Stack](#-stack) • [Documentation](#-documentation)
+- **Answers from your files only.** Every answer shows its source, highlighted in that file's colour. If the files don't say, it tells you so.
+- **English and Indonesian.** You can ask in Indonesian about English slides.
+- **Flashcards with a schedule.** A card you know comes back after 1, 3, 7, 16, 35 and then 90 days. A card you miss starts over.
+- **PDF and DOCX, up to 10 MB each.**
 
-</div>
+## How an answer is made
 
----
+1. The file's text is split into passages of 1,000 characters that overlap by 200.
+2. Each passage becomes a 384-number vector (`all-MiniLM-L6-v2`), stored in Postgres with pgvector.
+3. A question is matched against the passages of that class, and the ten closest go to the model.
+4. The model answers from those ten and names the ones it used. Only those are shown as sources.
 
-## ✨ Features
+Row level security keeps each account to its own files, cards and messages. Every call to a model is counted in the database, with a limit per account and one for the whole app.
 
-### 🎯 Core Capabilities
-
-- **📄 Document Upload** - Support for PDF and DOCX files (up to 10 MB)
-- **🤖 AI-Powered Chat** - Context-aware conversations using RAG (Retrieval-Augmented Generation)
-- **🎴 Flashcard Generation** - Automatically create study flashcards from your documents
-- **👁️ Guest Preview** - Explore the dashboard before signing in
-
-### 🔐 Authentication & Security
-
-- **Multiple Auth Methods** - Email/password or Google OAuth
-- **Email Verification** - Required before accessing protected features
-- **Secure Storage** - Private document storage with Row Level Security
-
-### 🚀 Document Processing Pipeline
-
-1. **Parse** - Extract text from PDF/DOCX files
-2. **Chunk** - Split content into 1,000-character passages with a 200-character overlap
-3. **Embed** - Generate 384-dimensional vectors with all-MiniLM-L6-v2
-4. **Index** - Store in Supabase pgvector for fast similarity search
-5. **Retrieve** - Power chat with context-aware responses
-
-## 🛠️ Stack
-
-| Category         | Technologies                                                |
-| ---------------- | ----------------------------------------------------------- |
-| **Frontend**     | Next.js 14 (App Router), React 18, TypeScript (strict mode) |
-| **Styling**      | Tailwind CSS, Radix UI (shadcn/ui components)               |
-| **Backend**      | Supabase (Auth, Postgres, Storage, SSR)                     |
-| **AI/ML**        | OpenRouter (chat and embeddings)                            |
-| **Database**     | PostgreSQL with pgvector extension                          |
-| **Testing**      | Vitest (unit), Playwright (E2E), Lighthouse CI              |
-| **Code Quality** | ESLint, Prettier                                            |
-
-## 🚀 Quick Start
-
-### Prerequisites
-
-- **Node.js** 18+ with npm
-- **Supabase** project ([create one free](https://supabase.com))
-- **OpenRouter** API key ([get started](https://openrouter.ai/settings/keys))
-
-> **Note:** Google OAuth is optional. The app fully supports email/password authentication with email confirmation.
-
-### Installation
-
-**1. Clone the repository**
-
-```bash
-git clone https://github.com/nicovalerian/studium.git
-cd studium
-```
-
-**2. Install dependencies**
-
-```bash
-npm install
-```
-
-**3. Configure environment variables**
-
-```bash
-cp .env.local.example .env.local
-```
-
-Fill in the values in `.env.local`:
-
-```env
-NEXT_PUBLIC_SITE_URL=http://localhost:3000
-NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
-NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
-
-OPENROUTER_API_KEY=your-openrouter-api-key
-OPENROUTER_CHAT_MODEL=qwen/qwen3.7-flash
-
-```
-
-Optional for local UI and test work:
-
-```env
-MOCK_EXTERNAL_APIS=1
-```
-
-> **💡 Tip:** Set `MOCK_EXTERNAL_APIS=1` to bypass external AI calls during local UI development.
-
-To verify the configured provider keys, model availability, and embedding dimensions without
-printing secrets, run:
-
-```bash
-npm run ai:check
-```
-
-**4. Set up Supabase**
-
-1. Run [`supabase/schema.sql`](./supabase/schema.sql) in the Supabase SQL editor.
-2. Create a private storage bucket named `documents`.
-3. Run [`supabase/storage-policies.sql`](./supabase/storage-policies.sql).
-4. In Supabase Auth, set the site URL to your app origin.
-5. Add these redirect URLs:
-   - `http://localhost:3000/auth/callback`
-   - `http://localhost:3000/auth/confirm`
-
-**Optional:** Configure Google OAuth provider in Supabase and use the email template at [`supabase/templates/confirmation.html`](./supabase/templates/confirmation.html).
-
-**5. Start the development server**
-
-```bash
-npm run dev
-```
-
-Open [http://localhost:3000](http://localhost:3000) in your browser.
-
-## 🎯 Accuracy
+## Accuracy
 
 [`evals/answers.ts`](./evals/answers.ts) asks the app questions with known answers: [SQuAD 2.0](https://rajpurkar.github.io/SQuAD-explorer/) questions, written by people about Wikipedia articles. Each of five classes gets five whole articles as files. Splitting, search, prompt and models are the app's own; only the database is replaced, by the same search in memory. Results from 22 Dec 2026 with `qwen/qwen3.7-flash`, the average of two runs:
 
@@ -148,96 +40,44 @@ In 1,000 questions, the right passage was among the ten the model gets 93.8% of 
 OPENROUTER_API_KEY=... npx vite-node evals/answers.ts 5 3001
 ```
 
-## 📖 Documentation
+## Run it yourself
 
-- **[CONTRIBUTING.md](./CONTRIBUTING.md)** - Development guidelines and testing practices
-- **[DEPLOYMENT.md](./DEPLOYMENT.md)** - Production deployment guide
-- **[Supabase Schema](./supabase/schema.sql)** - Complete database schema
+You need Node 20, a [Supabase](https://supabase.com) project and an [OpenRouter](https://openrouter.ai/settings/keys) key.
 
-## 📜 Available Scripts
-
-| Command                 | Description                     |
-| ----------------------- | ------------------------------- |
-| `npm run dev`           | Start the Next.js dev server    |
-| `npm run build`         | Build the production app        |
-| `npm run start`         | Start the production server     |
-| `npm run lint`          | Run Next.js linting             |
-| `npm run format`        | Format the repo with Prettier   |
-| `npm run format:check`  | Check Prettier formatting       |
-| `npm run test`          | Run Vitest in watch mode        |
-| `npm run test:run`      | Run Vitest once                 |
-| `npm run test:coverage` | Run Vitest with coverage        |
-| `npm run ai:check`      | Check live AI provider health   |
-| `npm run e2e`           | Run Playwright end-to-end tests |
-| `npm run e2e:ui`        | Open Playwright UI mode         |
-| `npm run lighthouse`    | Run Lighthouse CI               |
-
-## 📁 Project Structure
-
-```text
-studium/
-├── src/
-│   ├── app/
-│   │   ├── api/              # API routes (upload, chat, flashcards, documents)
-│   │   ├── auth/             # OAuth and email confirmation handlers
-│   │   ├── class/            # Main study workspace
-│   │   ├── dashboard/        # Guest preview and class bootstrap
-│   │   └── login/            # Sign-in and sign-up flow
-│   ├── components/
-│   │   ├── auth/             # Authentication components
-│   │   ├── chat/             # Chat interface
-│   │   ├── documents/        # Document management
-│   │   ├── flashcards/       # Flashcard UI
-│   │   ├── landing/          # Landing page
-│   │   └── ui/               # Radix UI components (shadcn/ui)
-│   ├── hooks/                # Custom React hooks
-│   ├── lib/
-│   │   ├── ai/               # AI provider abstraction
-│   │   ├── auth/             # Auth helpers and access control
-│   │   ├── embeddings/       # Text chunking and embedding generation
-│   │   ├── file-processing/  # PDF/DOCX parsers
-│   │   ├── flashcards/       # Flashcard generation logic
-│   │   └── supabase/         # Supabase client utilities
-│   ├── test/                 # Test utilities and setup
-│   └── types/                # TypeScript type definitions
-├── supabase/
-│   ├── schema.sql            # Database schema
-│   ├── storage-policies.sql  # Storage RLS policies
-│   └── templates/            # Email templates
-├── e2e/                      # Playwright end-to-end tests
-└── scripts/                  # Build and utility scripts
+```bash
+git clone https://github.com/nicovalerian/studium.git
+cd studium
+npm install
+cp .env.local.example .env.local    # fill in the Supabase and OpenRouter values
 ```
 
-## 🤝 Contributing
+Then set up Supabase:
 
-Contributions are welcome! Please read [CONTRIBUTING.md](./CONTRIBUTING.md) for development guidelines, testing practices, and code conventions.
+1. Run [`supabase/schema.sql`](./supabase/schema.sql) in the SQL editor.
+2. Create a private storage bucket named `documents` and run [`supabase/storage-policies.sql`](./supabase/storage-policies.sql).
+3. Under Auth, set the site URL to `http://localhost:3000` and add `http://localhost:3000/auth/callback` and `http://localhost:3000/auth/confirm` as redirect URLs.
 
-### Development Workflow
+If your database is older than the schema, run the newer files in [`supabase/migrations`](./supabase/migrations) instead of step 1.
 
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/amazing-feature`)
-3. Make your changes
-4. Run tests and linting (`npm run lint && npm run test:run`)
-5. Commit your changes (`git commit -m 'feat: add amazing feature'`)
-6. Push to the branch (`git push origin feature/amazing-feature`)
-7. Open a Pull Request
+```bash
+npm run dev         # http://localhost:3000
+npm run ai:check    # checks the key and models without printing the key
+npm run lint
+npm run test:run    # unit tests
+npm run e2e         # Playwright; needs a test user in Supabase
+```
 
-## 📄 License
+Set `MOCK_EXTERNAL_APIS=1` in `.env.local` to work on the interface without calling a model. Google sign-in is optional.
 
-This project is licensed under the MIT License - see the [LICENSE](./LICENSE) file for details.
+## Where things are
 
-## 🙏 Acknowledgments
+| Folder               | What is in it                                   |
+| -------------------- | ----------------------------------------------- |
+| `src/app`            | Pages and API routes                            |
+| `src/lib/embeddings` | Splitting files and searching them              |
+| `src/lib/ai`         | Prompts, models, cited sources and usage limits |
+| `src/lib/flashcards` | Writing cards and the review schedule           |
+| `supabase`           | Schema, policies and migrations                 |
+| `evals`              | The accuracy test above                         |
 
-- Built with [Next.js](https://nextjs.org/) and [Supabase](https://supabase.com/)
-- UI components from [shadcn/ui](https://ui.shadcn.com/)
-- AI powered by [OpenRouter](https://openrouter.ai/)
-
----
-
-<div align="center">
-
-**[⬆ back to top](#-studium)**
-
-Made with ❤️ for students everywhere
-
-</div>
+Built with Next.js, TypeScript, Tailwind CSS and Supabase. [CONTRIBUTING.md](./CONTRIBUTING.md) covers development and [DEPLOYMENT.md](./DEPLOYMENT.md) covers hosting. MIT licensed.

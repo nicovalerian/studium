@@ -63,6 +63,11 @@ CREATE TABLE flashcards (
   user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
   front TEXT NOT NULL,
   back TEXT NOT NULL,
+  -- When the card is due again. Null until its first review, which counts as due.
+  due_at TIMESTAMPTZ,
+  interval_days INTEGER NOT NULL DEFAULT 0 CHECK (interval_days >= 0),
+  reviews INTEGER NOT NULL DEFAULT 0 CHECK (reviews >= 0),
+  lapses INTEGER NOT NULL DEFAULT 0 CHECK (lapses >= 0),
   created_at TIMESTAMPTZ DEFAULT now()
 );
 
@@ -86,6 +91,7 @@ RETURNS TABLE (
   similarity FLOAT
 )
 LANGUAGE sql STABLE
+SET search_path = public, pg_temp
 AS $$
   SELECT
     document_chunks.id,

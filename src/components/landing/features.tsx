@@ -11,7 +11,7 @@ const facts = [
   },
   {
     title: 'How it finds the line',
-    body: 'Your question is compared with every passage in the class. The closest five go to the assistant. Beside the answer you see the best match from each file.',
+    body: 'Your question is compared with every passage in the class. The closest ten go to the assistant. Beside the answer you see the best match from each file.',
   },
   {
     title: 'When you delete a file',
@@ -31,7 +31,8 @@ export function Features() {
             </h2>
             <p className="mt-6 max-w-[34ch] text-lg leading-[1.5] sm:text-xl">
               Studium writes flashcards from the same files. Say it out loud, turn the card, and be
-              honest about whether you had it.
+              honest about whether you had it. The ones you miss stay in the pile. The rest come
+              back after a day, then three, then a week.
             </p>
           </div>
         </div>
@@ -52,16 +53,25 @@ export function Features() {
               <div
                 key={start}
                 className="relative flex h-11 items-center bg-marker-blue sm:h-14"
-                style={{ marginLeft: `${(start / TOTAL) * 100}%`, width: `${(1000 / TOTAL) * 100}%` }}
+                style={{
+                  marginLeft: `${(start / TOTAL) * 100}%`,
+                  width: `${(1000 / TOTAL) * 100}%`,
+                }}
               >
                 {index > 0 ? (
-                  <span className="absolute inset-y-0 left-0 bg-marker-yellow" style={{ width: '20%' }} />
+                  <span
+                    className="absolute inset-y-0 left-0 bg-marker-yellow"
+                    style={{ width: '20%' }}
+                  />
                 ) : null}
                 <span className="pl-[24%] text-sm font-bold sm:text-base">{index + 1}</span>
               </div>
             ))}
             <p className="mt-4 text-[15px] text-warm-600">
-              <span className="mark-static" style={{ ['--marker' as string]: 'hsl(var(--marker-yellow))' }}>
+              <span
+                className="mark-static"
+                style={{ ['--marker' as string]: 'hsl(var(--marker-yellow))' }}
+              >
                 Yellow
               </span>{' '}
               is the part two passages share. Drawn to scale.
@@ -70,9 +80,16 @@ export function Features() {
 
           <dl className="mt-16 max-w-[64rem] border-t-2 border-warm-900">
             {facts.map((fact) => (
-              <div key={fact.title} className="grid gap-x-10 gap-y-2 border-b-2 border-warm-900 py-6 md:grid-cols-[18rem_1fr]">
-                <dt className="font-display text-2xl font-bold leading-tight tracking-[-0.02em]">{fact.title}</dt>
-                <dd className="max-w-[56ch] text-[17px] leading-[1.55] text-warm-700">{fact.body}</dd>
+              <div
+                key={fact.title}
+                className="grid gap-x-10 gap-y-2 border-b-2 border-warm-900 py-6 md:grid-cols-[18rem_1fr]"
+              >
+                <dt className="font-display text-2xl font-bold leading-tight tracking-[-0.02em]">
+                  {fact.title}
+                </dt>
+                <dd className="max-w-[56ch] text-[17px] leading-[1.55] text-warm-700">
+                  {fact.body}
+                </dd>
               </div>
             ))}
           </dl>

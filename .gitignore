@@ -44,3 +44,6 @@ next-env.d.ts
 
 # GitHub Copilot
 .github/copilot-instructions.md
+
+# Supabase CLI cache
+supabase/.temp/

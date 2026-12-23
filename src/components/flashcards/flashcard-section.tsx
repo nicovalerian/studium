@@ -6,6 +6,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { easeOut } from '@/lib/motion';
 import type { WorkspaceAccessState } from '@/lib/auth/access';
+import { isDue, nextDue, whenText } from '@/lib/flashcards/schedule';
 import { GenerateButton } from './generate-button';
 import { FlashcardItem, Flashcard } from './flashcard-item';
 
@@ -27,6 +28,9 @@ export function FlashcardSection({
   onBlockedAction,
 }: FlashcardSectionProps) {
   const isReadOnly = workspaceState !== 'verified';
+  const due = flashcards.filter((card) => isDue(card)).length;
+  const next = nextDue(flashcards);
+  const studyHref = classId ? `/class/${classId}/flashcards` : '/dashboard/flashcards';
 
   const handleGenerateComplete = (newFlashcards: Flashcard[]) => {
     onFlashcardsChange([...flashcards, ...newFlashcards]);
@@ -45,14 +49,29 @@ export function FlashcardSection({
       <p className="text-sm text-warm-600">
         <span className="font-semibold tabular-nums text-warm-900">{flashcards.length}</span>{' '}
         {flashcards.length === 1 ? 'card' : 'cards'}
+        {due > 0 && due < flashcards.length ? `, ${due} due now` : ''}
       </p>
 
       {flashcards.length > 0 && (
-        <Button asChild className="min-h-11 w-full font-semibold">
-          <Link href={classId ? `/class/${classId}/flashcards` : '/dashboard'}>
-            <Play aria-hidden="true" /> Study {flashcards.length === 1 ? 'this card' : `all ${flashcards.length}`}
-          </Link>
-        </Button>
+        <div className="space-y-2">
+          {due > 0 ? (
+            <Button asChild className="min-h-11 w-full font-semibold">
+              <Link href={studyHref}>
+                <Play aria-hidden="true" /> Study {due === 1 ? '1 card' : `${due} cards`}
+              </Link>
+            </Button>
+          ) : (
+            <p className="text-[15px] text-warm-800">
+              <span className="font-bold">Nothing due.</span>
+              {next ? ` The next card is back ${whenText(next)}.` : ''}
+            </p>
+          )}
+          {due < flashcards.length ? (
+            <Button asChild variant="outline" className="min-h-11 w-full font-semibold">
+              <Link href={`${studyHref}?all=1`}>Practise all {flashcards.length}</Link>
+            </Button>
+          ) : null}
+        </div>
       )}
 
       <GenerateButton
@@ -65,9 +84,10 @@ export function FlashcardSection({
       />
 
       {isReadOnly && flashcards.length > 0 ? (
-        <p className="text-center text-xs text-warm-500">
-          Flashcards stay read-only until{' '}
-          {workspaceState === 'guest' ? 'you sign in' : 'your email is verified'}.
+        <p className="text-sm text-warm-700">
+          {workspaceState === 'guest'
+            ? 'Sample cards. With an account they’re written from your own files.'
+            : 'Flashcards stay read-only until your email is verified.'}
         </p>
       ) : null}
 

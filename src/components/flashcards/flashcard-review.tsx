@@ -6,6 +6,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowLeft, Layers } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { easeOut } from '@/lib/motion';
+import { nextDue, schedule, whenText, type Mark } from '@/lib/flashcards/schedule';
 import { Flashcard } from './flashcard-item';
 import { StudyCard } from './study-card';
 import { ProgressBar } from './progress-bar';
@@ -13,8 +14,16 @@ import { ReviewControls } from './review-controls';
 import { CompletionScreen } from './completion';
 
 interface FlashcardReviewProps {
+  /** The cards in this round. */
   flashcards: Flashcard[];
-  classId: string;
+  /** Where "Back" goes. */
+  backHref: string;
+  /** Starts a round with every card, for when nothing is due. */
+  allHref?: string;
+  /** When the next card comes back, for when nothing is due. */
+  nextDueAt?: string | null;
+  /** The sample cards aren't saved anywhere. */
+  isSample?: boolean;
 }
 
 /** Keys typed into these elements, or activating them, keep their native behaviour. */
@@ -31,7 +40,13 @@ const cardVariants = {
   exit: (direction: number) => ({ opacity: 0, x: direction * -40 }),
 };
 
-export function FlashcardReview({ flashcards, classId }: FlashcardReviewProps) {
+export function FlashcardReview({
+  flashcards,
+  backHref,
+  allHref,
+  nextDueAt,
+  isSample = false,
+}: FlashcardReviewProps) {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [direction, setDirection] = useState(1);
   const [isFlipped, setIsFlipped] = useState(false);
@@ -39,7 +54,8 @@ export function FlashcardReview({ flashcards, classId }: FlashcardReviewProps) {
   const [reviewCards, setReviewCards] = useState<Flashcard[]>(flashcards);
   const [isComplete, setIsComplete] = useState(false);
   // How each card went this round, by id. Cards skipped with Next have no mark.
-  const [marks, setMarks] = useState<Record<string, 'got' | 'missed'>>({});
+  const [marks, setMarks] = useState<Record<string, Mark>>({});
+  const [unsaved, setUnsaved] = useState(false);
 
   useEffect(() => {
     setReviewCards(flashcards);
@@ -68,13 +84,30 @@ export function FlashcardReview({ flashcards, classId }: FlashcardReviewProps) {
   }, []);
 
   const handleMark = useCallback(
-    (mark: 'got' | 'missed') => {
+    (mark: Mark) => {
       const card = reviewCards[currentIndex];
       if (!card) return;
       setMarks((prev) => ({ ...prev, [card.id]: mark }));
+      // The server works out the same date; this copy is for the end of the round.
+      const next = schedule(card, mark);
+      setReviewCards((prev) =>
+        prev.map((item) => (item.id === card.id ? { ...item, ...next } : item))
+      );
+      if (!isSample) {
+        fetch(`/api/flashcards/${card.id}/review`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ mark }),
+          keepalive: true,
+        })
+          .then((response) => {
+            if (!response.ok) throw new Error(`Review not saved: ${response.status}`);
+          })
+          .catch(() => setUnsaved(true));
+      }
       handleNext();
     },
-    [currentIndex, handleNext, reviewCards]
+    [currentIndex, handleNext, isSample, reviewCards]
   );
 
   const handleShuffle = useCallback(() => {
@@ -153,29 +186,45 @@ export function FlashcardReview({ flashcards, classId }: FlashcardReviewProps) {
     return (
       <div className="flex min-h-[60vh] flex-col items-center justify-center text-center">
         <Layers className="mb-4 h-8 w-8 text-warm-300" aria-hidden="true" />
-        <h2 className="text-2xl font-semibold text-warm-900">No flashcards yet</h2>
-        <p className="mt-2 max-w-sm text-pretty text-warm-500">
-          Generate some flashcards in the class dashboard to start studying.
+        <h2 className="text-2xl font-semibold text-warm-900">
+          {allHref ? 'Nothing due right now' : 'No flashcards yet'}
+        </h2>
+        <p className="mt-2 max-w-sm text-pretty text-warm-800">
+          {allHref
+            ? `You’re up to date.${nextDueAt ? ` The next card is back ${whenText(nextDueAt)}.` : ''}`
+            : 'Generate some flashcards in the class dashboard to start studying.'}
         </p>
-        <Button asChild className="mt-6" variant="outline" size="lg">
-          <Link href={`/class/${classId}`}>
-            <ArrowLeft aria-hidden="true" />
-            Back to class
-          </Link>
-        </Button>
+        <div className="mt-6 flex flex-wrap justify-center gap-3">
+          {allHref ? (
+            <Button asChild size="lg">
+              <Link href={allHref}>Practise all anyway</Link>
+            </Button>
+          ) : null}
+          <Button asChild variant="outline" size="lg">
+            <Link href={backHref}>
+              <ArrowLeft aria-hidden="true" />
+              Back to class
+            </Link>
+          </Button>
+        </div>
       </div>
     );
   }
 
   if (isComplete) {
+    const got = reviewCards.filter((card) => marks[card.id] === 'got');
+    const back = nextDue(got);
     return (
       <CompletionScreen
         totalReviewed={reviewCards.length}
-        got={reviewCards.filter((card) => marks[card.id] === 'got').length}
+        got={got.length}
+        backWhen={back ? whenText(back) : null}
+        unsaved={unsaved}
+        isSample={isSample}
         missed={reviewCards.filter((card) => marks[card.id] === 'missed').length}
         onReviewMissed={handleReviewMissed}
         onRestart={handleRestart}
-        classId={classId}
+        backHref={backHref}
       />
     );
   }
@@ -191,7 +240,7 @@ export function FlashcardReview({ flashcards, classId }: FlashcardReviewProps) {
           size="sm"
           className="-ml-3 mb-6 h-9 text-warm-900 hover:bg-white/60"
         >
-          <Link href={`/class/${classId}`}>
+          <Link href={backHref}>
             <ArrowLeft aria-hidden="true" />
             Back to class
           </Link>
